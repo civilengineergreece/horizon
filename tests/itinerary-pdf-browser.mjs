@@ -52,10 +52,13 @@ try{
   const emailButton=page.locator('.hz-itinerary-editor [data-email-pdf-v2]');
   await emailButton.waitFor({timeout:15000});
   await page.locator('.hz-itinerary-editor [data-email]').fill('user@example.test');
-  await emailButton.click();
+  assert.equal(await emailButton.isDisabled(),true,'Unconfigured email must be visibly unavailable');
+  // Exercise consent/provider guards even if another script incorrectly enables the button.
+  await emailButton.evaluate(button=>{button.disabled=false;});
+  await emailButton.dispatchEvent('click');
   assert.match(await page.locator('.hz-edit-status').textContent(),/συγκατάθεση|διαβίβαση/);
   await consent.check();
-  await emailButton.click();
+  await emailButton.dispatchEvent('click');
   assert.match(await page.locator('.hz-edit-status').textContent(),/δεν έχει ενεργοποιηθεί/);
   const challengeLoaded=await page.evaluate(()=>[...document.scripts].some(x=>
     x.src.includes('challenges.cloudflare.com/turnstile/')));

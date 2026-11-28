@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {mkdirSync} from 'node:fs';
+import {chromium} from 'playwright';
+const browser=await chromium.launch({channel:'chrome',headless:true});
+const page=await browser.newPage({viewport:{width:390,height:844}});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+try{
+  await page.goto(process.env.HORIZON_TEST_URL||'http://127.0.0.1:8765/');
+  await page.waitForFunction(()=>window.HORIZON_PLANNER_V2_PDF&&window.__HZ_UNSURE_BIND__);
+  await page.evaluate(()=>{
+    state={origin:'Αθήνα',dates:{from:'2027-03-10'},duration:3,budget:{amount:1800,transport:'yes'},travelers:{adults:2,children:0,infants:0},style:'city',stay:'hotel',transport:['plane'],interests:['history']};
+    scored=[scoreDest(window.HORIZON_DESTINATIONS.find(d=>d.name==='Θεσσαλονίκη'))];
+    document.getElementById('questionCard').classList.add('hidden');document.getElementById('resultsCard').classList.remove('hidden');renderResults();
+  });
+  await page.locator('.destination .actions a').filter({hasText:'Τι να κάνεις'}).click();
+  await page.locator('.hz-itinerary-editor').waitFor();
+  await page.locator('[data-download-pdf-fixed]').waitFor();
+  const first=page.locator('.hz-slot-text').first();await first.fill('Δοκιμή ελληνικών: Λευκός Πύργος');
+  await page.locator('[data-save-itinerary]').click();
+  const before=await page.locator('.hz-edit-row').count();
+  await page.locator('[data-add-row]').first().click();assert.equal(await page.locator('.hz-edit-row').count(),before+1);
+  await page.locator('[data-remove-row]').last().click();assert.equal(await page.locator('.hz-edit-row').count(),before);
+  assert.equal(await page.locator('[data-email-pdf-v2]').isDisabled(),true);
+  const data=await page.evaluate(()=>window.HORIZON_PLANNER_V2_PDF.collect(document.querySelector('.hz-itinerary-editor')));
+  assert.equal(data.days.length,3);assert.ok(data.days[0].rows.some(r=>r.text.includes('Δοκιμή ελληνικών')));
+  assert.equal(new URL(data.mapUrl).pathname,new URL('map.html',page.url()).pathname);
+  const downloadPromise=page.waitForEvent('download',{timeout:60000});
+  await page.locator('[data-download-pdf-fixed]').click();
+  const download=await downloadPromise;
+  mkdirSync('artifacts',{recursive:true});await download.saveAs('artifacts/planner-audit.pdf');
+  assert.equal(await download.failure(),null);
+  await page.screenshot({path:'artifacts/itinerary-mobile.png',fullPage:true});
+  await page.keyboard.press('Escape');
+  await page.locator('.destination .actions a').filter({hasText:'Τι να κάνεις'}).click();
+  await page.waitForFunction(()=>document.querySelector('.hz-slot-text')?.value.includes('Δοκιμή ελληνικών'));
+  await page.evaluate(()=>{Storage.prototype.setItem=()=>{throw new DOMException('Blocked','SecurityError');};});
+  await page.locator('[data-save-itinerary]').click();
+  assert.ok((await page.locator('.hz-edit-status').innerText()).includes('δεν είναι διαθέσιμη'));
+  assert.deepEqual(errors,[]);
+  console.log('PASS: itinerary editing, row add/remove, persistence, Greek PDF download, map URL, disabled unconfigured email');
+}finally{await browser.close();}

@@ -46,12 +46,13 @@ function enhanceDateStep(){
   ensureStyles();
 
   const nativeFields=input.closest('.fields');
-  if(nativeFields)nativeFields.classList.add('hz-native-hidden');
+  if(nativeFields){nativeFields.classList.add('hz-native-hidden');nativeFields.inert=true;};
   const nativeNote=[...card.querySelectorAll('.tiny.muted')].find(x=>x.textContent.includes('επιστροφή'));
   if(nativeNote)nativeNote.classList.add('hz-native-hidden');
 
   const today=startDay(new Date());
   let selected=localDateFromISO(input.value);
+  if(selected&&selected<today){selected=null;input.value='';}
   let view=selected?new Date(selected.getFullYear(),selected.getMonth(),1,12):new Date(today.getFullYear(),today.getMonth(),1,12);
   let flex=Math.max(0,Math.min(3,Number(flexSelect.value)||0));
 
@@ -83,7 +84,7 @@ function enhanceDateStep(){
       const sel=sameDay(d,selected);
       const within=selected&&flex>0&&Math.abs(diffDays(d,selected))<=flex&&!sel;
       const cls=['hz-day',sel?'selected':'',within?'in-flex':'',sameDay(d,today)?'today':''].filter(Boolean).join(' ');
-      cells.push(`<button type="button" class="${cls}" data-date="${isoLocal(d)}" ${past?'disabled':''}>${day}</button>`);
+      cells.push(`<button type="button" class="${cls}" aria-label="${fmt(d)}" aria-pressed="${sel}" data-date="${isoLocal(d)}" ${past?'disabled':''}>${day}</button>`);
     }
     daysBox.innerHTML=cells.join('');
     daysBox.querySelectorAll('[data-date]').forEach(btn=>btn.onclick=()=>{selected=localDateFromISO(btn.dataset.date);input.value=btn.dataset.date;input.dispatchEvent(new Event('change',{bubbles:true}));renderCal();renderSummary();});
@@ -104,7 +105,7 @@ function enhanceDurationStep(){
   ensureStyles();
 
   const nativeFields=input.closest('.fields');
-  if(nativeFields)nativeFields.classList.add('hz-native-hidden');
+  if(nativeFields){nativeFields.classList.add('hz-native-hidden');nativeFields.inert=true;};
   const wrap=document.createElement('div');
   wrap.className='hz-duration-wrap';
   const presets=[1,2,3,4,5,7,10,14];
@@ -118,15 +119,15 @@ function enhanceDurationStep(){
     if(Number.isInteger(n)&&n>=1&&n<=14){input.value=String(n);custom.value=String(n);}
     wrap.querySelectorAll('[data-duration]').forEach(b=>b.classList.toggle('active',Number(b.dataset.duration)===n));
     const dep=localDateFromISO(state?.dates?.from);
-    if(dep&&n>=1){
+    if(dep&&Number.isInteger(n)&&n>=1&&n<=14){
       const whole=Math.floor(n),ret=addDays(dep,whole-1),flex=Math.max(0,Math.min(3,Number(state?.dates?.flex)||0));
       let html=whole===1?`<b>Μονοήμερη εκδρομή:</b> αναχώρηση και επιστροφή <b>${fmt(dep)}</b>, χωρίς διανυκτέρευση.`:`Αν φύγεις <b>${fmt(dep)}</b>, επιστρέφεις <b>${fmt(ret)}</b> · ${whole-1} διανυκτερεύσεις.`;
       if(flex)html+=` Με ευελιξία ±${flex}, μετακινείται αντίστοιχα και η επιστροφή.`;
       summary.innerHTML=html;
     }else summary.innerHTML='Διάλεξε πόσες ημέρες θέλεις να λείψεις.';
   }
-  wrap.querySelectorAll('[data-duration]').forEach(btn=>btn.onclick=()=>update(Number(btn.dataset.duration)));
-  custom.addEventListener('input',()=>{const n=Number(custom.value);input.value=custom.value;wrap.querySelectorAll('[data-duration]').forEach(b=>b.classList.toggle('active',Number(b.dataset.duration)===n));update(n);});
+  wrap.querySelectorAll('[data-duration]').forEach(btn=>btn.onclick=()=>{update(Number(btn.dataset.duration));input.dispatchEvent(new Event('change',{bubbles:true}));});
+  custom.addEventListener('input',()=>{const n=Number(custom.value);input.value=custom.value;wrap.querySelectorAll('[data-duration]').forEach(b=>b.classList.toggle('active',Number(b.dataset.duration)===n));update(n);input.dispatchEvent(new Event('change',{bubbles:true}));});
   const nextBtn=card.querySelector('#nextBtn');
   if(nextBtn)nextBtn.addEventListener('click',e=>{const n=Number(input.value);if(!Number.isFinite(n)||n<1||n>14||!Number.isInteger(n)){e.preventDefault();e.stopImmediatePropagation();const err=card.querySelector('#error');if(err)err.textContent='Η διάρκεια πρέπει να είναι ακέραιος αριθμός από 1 έως 14 ημέρες.';custom.focus();}},true);
   update(Number(input.value)||0);

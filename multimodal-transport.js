@@ -52,7 +52,11 @@ function selection(){
   if(!raw)return ['any'];
   return [String(raw)];
 }
-function selectedFor(d){const sel=selection();return sel.includes('any')?[...(d.transport||[])]:sel.filter(m=>(d.transport||[]).includes(m));}
+function selectedFor(d){
+  // Scored rows store a numeric cost in transport; supported modes live in the catalogue.
+  const modes=Array.isArray(d.transport)?d.transport:(window.HORIZON_DESTINATIONS||[]).find(x=>x.name===d.name)?.transport||[];
+  const sel=selection();return sel.includes('any')?[...modes]:sel.filter(m=>modes.includes(m));
+}
 function people(){const t=stateNow().travelers||{};return {adults:Math.max(1,Number(t.adults)||1),children:Math.max(0,Number(t.children)||0),infants:Math.max(0,Number(t.infants)||0)};}
 function travelersWeighted(){const t=people();return {ticket:t.adults+t.children*.7+t.infants*.15,bus:t.adults+t.children*.55+t.infants*.05,ferry:t.adults+t.children*.55+t.infants*.05,total:t.adults+t.children+t.infants};}
 function maxHours(){const m=stateNow().maxTravelHours;if(m?.unlimited)return null;const n=Number(m?.value);return Number.isFinite(n)&&n>0?n:null;}

@@ -96,7 +96,7 @@ function loadPlan(name,d){
     return saved;
   }catch{return fresh;}
 }
-function savePlan(name,data){try{localStorage.setItem(storageKey(name),JSON.stringify(data));}catch{}}
+function savePlan(name,data){try{localStorage.setItem(storageKey(name),JSON.stringify(data));return true;}catch{return false;}}
 
 function ensureStyles(){
   if(document.getElementById(STYLE_ID))return;
@@ -154,7 +154,7 @@ function render(force=false){
 }
 
 let saveTimer=null;
-function autoSave(editor){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{const name=editor.dataset.destination;savePlan(name,collect(editor,name));setStatus(editor,'Οι αλλαγές αποθηκεύτηκαν τοπικά.',true);},350);}
+function autoSave(editor){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{const name=editor.dataset.destination;const saved=savePlan(name,collect(editor,name));setStatus(editor,saved?'Οι αλλαγές αποθηκεύτηκαν τοπικά.':'Η αποθήκευση δεν είναι διαθέσιμη. Κατέβασε το PDF για να κρατήσεις τις αλλαγές.',saved);},350);}
 
 function loadExternal(src,globalName){return new Promise((resolve,reject)=>{if(globalName&&window[globalName])return resolve();const old=document.querySelector(`script[data-hz-src="${src}"]`);if(old){old.addEventListener('load',resolve,{once:true});old.addEventListener('error',reject,{once:true});return;}const s=document.createElement('script');s.src=src;s.async=true;s.dataset.hzSrc=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});}
 async function ensurePdfLib(){await loadExternal(PDF_LIB,'PDFLib');await loadExternal(FONTKIT,'fontkit');if(!window.PDFLib||!window.fontkit)throw new Error('PDF library unavailable');}
@@ -188,8 +188,8 @@ function handleClick(e){
   const name=editor.dataset.destination;
   if(e.target.closest('[data-add-row]')){const day=e.target.closest('.hz-edit-day'),rows=day.querySelector('.hz-day-rows'),wrap=document.createElement('div');wrap.innerHTML=rowHtml({time:'',text:''},rows.children.length);rows.appendChild(wrap.firstElementChild);autoSave(editor);return;}
   if(e.target.closest('[data-remove-row]')){e.target.closest('.hz-edit-row')?.remove();autoSave(editor);return;}
-  if(e.target.closest('[data-save-itinerary]')){savePlan(name,collect(editor,name));setStatus(editor,'Οι αλλαγές αποθηκεύτηκαν.',true);return;}
-  if(e.target.closest('[data-reset-itinerary]')){try{localStorage.removeItem(storageKey(name));}catch{}render(true);return;}
+  if(e.target.closest('[data-save-itinerary]')){const saved=savePlan(name,collect(editor,name));setStatus(editor,saved?'Οι αλλαγές αποθηκεύτηκαν.':'Η αποθήκευση δεν είναι διαθέσιμη. Κατέβασε το PDF για να κρατήσεις τις αλλαγές.',saved);return;}
+  if(e.target.closest('[data-reset-itinerary]')){clearTimeout(saveTimer);try{localStorage.removeItem(storageKey(name));}catch{}render(true);return;}
   if(e.target.closest('[data-download-pdf]')){(async()=>{try{setStatus(editor,'Δημιουργία διαδραστικού PDF…');const data=collect(editor,name);savePlan(name,data);const bytes=await buildPdf(name,data);downloadBytes(bytes,name);setStatus(editor,'Το διαδραστικό PDF δημιουργήθηκε και κατέβηκε.',true);}catch(err){console.error(err);setStatus(editor,'Δεν μπόρεσε να δημιουργηθεί το PDF. Δοκίμασε ξανά σε λίγα δευτερόλεπτα.');}})();return;}
   if(e.target.closest('[data-email-pdf]')){const email=editor.querySelector('[data-email]')?.value?.trim();if(!/^\S+@\S+\.\S+$/.test(email||'')){setStatus(editor,'Γράψε πρώτα ένα έγκυρο email.');return;}(async()=>{try{setStatus(editor,'Προετοιμασία PDF για email…');await emailPdf(editor,email);}catch(err){console.error(err);setStatus(editor,'Η αποστολή email απέτυχε. Μπορείς να κατεβάσεις το PDF άμεσα.');}})();}
 }

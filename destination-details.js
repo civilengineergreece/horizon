@@ -148,8 +148,10 @@ function createOverlay(card,initialTab){
   document.addEventListener('keydown',key);
   overlay.querySelector('.hd-close').focus();
   overlay.querySelectorAll('[data-save]').forEach(btn=>btn.onclick=()=>{
-    let isSaved=false;try{isSaved=localStorage.getItem(SAVED_KEY)===name;
-      if(isSaved)localStorage.removeItem(SAVED_KEY);else localStorage.setItem(SAVED_KEY,name);}catch{return;}
+    let isSaved=false;
+    try{isSaved=localStorage.getItem(SAVED_KEY)===name;
+      if(isSaved)localStorage.removeItem(SAVED_KEY);else localStorage.setItem(SAVED_KEY,name);
+    }catch{btn.textContent='Η αποθήκευση δεν είναι διαθέσιμη σε αυτή τη συσκευή';return;}
     overlay.querySelectorAll('[data-save]').forEach(x=>{x.classList.toggle('saved',!isSaved);x.textContent=!isSaved?'✓ Αποθηκευμένο':'☆ Αποθήκευση επιλογής';});
   });
 }

@@ -188,6 +188,16 @@ try{
   console.log('Hotel budget: PASS — manual €286.25 checkout plus €305.38 flight and €30 ground, old hotel/air estimates removed');
 
   await page.evaluate(()=>{
+    state.dates.oneWay=true;
+    window.renderResults('match','all');
+  });
+  await page.waitForFunction(()=>[...document.querySelectorAll('.destination .break')].some(el=>
+    el.innerText.includes('δηλωμένο checkout')&&el.innerText.includes('286,25')),null,{timeout:5000});
+  assert.ok(!(await card.locator('.cost').innerText()).includes('με επιλεγμένη πτήση'),
+    'Round-trip flight must be invalidated while the independently dated hotel stay remains selected');
+  console.log('One-way flight: PASS — retains hotel checkout total without retaining the round-trip fare');
+
+  await page.evaluate(()=>{
     state.dates.from='2026-12-10';
     scored=[scoreDest(window.HORIZON_DESTINATIONS.find(x=>x.name==='Θεσσαλονίκη'))];
     window.renderResults('match','all');

@@ -107,5 +107,8 @@ function patch(){
   wrap.innerHTML=`<div class="hz-surface-head">Πραγματικά δρομολόγια</div><div class="hz-surface-copy">Χρησιμοποιούνται αυτόματα η αφετηρία, ο προορισμός και οι ημερομηνίες που έδωσες στο Planner. Οι ώρες προέρχονται από διαθέσιμες πηγές, ενώ οι τιμές εισιτηρίων εκτός ολοκληρωμένου checkout παραμένουν ενδείξεις. Πλοία Ferryhopper (τιμές έναρξης ανά επιλογή), τρένα Transitous (feed), ΚΤΕΛ χωρίς συνδεδεμένο live provider.</div><div class="hz-surface-actions">${buttons.join('')}</div><div class="hz-surface-results"></div>`;
   const compare=pane.querySelector('.hz-tr-compare');(compare||pane.firstElementChild)?.after(wrap);const target=wrap.querySelector('.hz-surface-results');wrap.querySelectorAll('[data-surface]').forEach(b=>b.onclick=()=>{const m=b.dataset.surface;if(m==='ferry')loadFerries(b,target);else groundStatus(m,target);});
 }
-styles();document.addEventListener('click',()=>setTimeout(patch,0),true);setTimeout(patch,200);
+// Detail-panel enhancements may insert/rearrange their containers after the click.
+// Retry idempotently so the surface tools also attach after those delayed renders.
+function schedulePatch(){[0,80,220,600].forEach(ms=>setTimeout(patch,ms));}
+styles();document.addEventListener('click',schedulePatch,true);schedulePatch();
 })();

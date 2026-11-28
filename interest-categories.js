@@ -79,7 +79,7 @@ function patchStep(){
     s.options=OPTIONS;
     if(typeof state!=='undefined'&&state){
       if(!Array.isArray(state.interests))state.interests=state.interests?[state.interests]:[];
-      const allowed=new Set(OPTIONS.map(x=>x[0]));
+      const allowed=new Set([...OPTIONS.map(x=>x[0]),'any']);
       state.interests=[...new Set(state.interests)].filter(x=>allowed.has(x));
       try{if(typeof save==='function')save();}catch(e){}
     }

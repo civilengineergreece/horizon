@@ -71,9 +71,9 @@ window.HORIZON_LIVE_CONFIG={
   const loadEnhancements=()=>{
     installHotelFetchBridge();
     loadScript('transport-choice-ui-fix.js?v=20260823-2','data-horizon-transport-choice-fix');
-    loadScript('interest-categories.js?v=20260823-1','data-horizon-interest-categories');
+    loadScript('interest-categories.js?v=20261128-final1','data-horizon-interest-categories');
     loadScript('flight-times-core.js?v=20260822-2','data-horizon-flight-times-core');
-    loadScript('results-truth.js?v=20261127-7','data-horizon-results-truth');
+    loadScript('results-truth.js?v=20261128-final1','data-horizon-results-truth');
     loadScript('transport-label-fix.js?v=20260822-2','data-horizon-transport-labels');
     loadScript('hotel-climate-fee.js?v=20261119-2','data-horizon-hotel-climate-fee');
     loadScript('hotels-panel.js?v=20261128-audit2','data-horizon-hotels-panel');
@@ -84,11 +84,11 @@ window.HORIZON_LIVE_CONFIG={
     loadScript('flights-panel.js?v=20261128-audit2','data-horizon-flights-panel');
     loadScript('flight-checkout-audit.js?v=20261127-2','data-horizon-flight-checkout-audit');
     loadScript('trip-prefill-ui.js?v=20261119-5','data-horizon-trip-prefill');
-    loadScript('multimodal-transport.js?v=20261127-4','data-horizon-multimodal');
+    loadScript('multimodal-transport.js?v=20261128-final1','data-horizon-multimodal');
     loadScript('multimodal-safety.js?v=20260823-2','data-horizon-multimodal-safety');
     loadScript('transport-results-compare.js?v=20261127-7','data-horizon-transport-results-compare');
     loadScript('airport-transport-fix.js?v=20260823-1','data-horizon-airport-transport-fix');
-    loadScript('surface-live.js?v=20261127-4','data-horizon-surface-live');
+    loadScript('surface-live.js?v=20261128-final1','data-horizon-surface-live');
     loadScript('prototype-transport-policy.js?v=20261127-4','data-horizon-prototype-transport-policy');
     loadScript('train-live.js?v=20261127-3','data-horizon-train-live');
     loadScript('train-match-fix.js?v=20260823-1','data-horizon-train-match-fix');
@@ -96,16 +96,16 @@ window.HORIZON_LIVE_CONFIG={
     loadScript('live-transport-cta.js?v=20260823-1','data-horizon-live-transport-cta');
     loadScript('planner-uncertain-options.js?v=20260823-1','data-horizon-planner-uncertain');
     loadScript('transport-cleanup-v1.js?v=20261127-3','data-horizon-transport-cleanup');
-    loadScript('itinerary-editor.js?v=20261128-audit1','data-horizon-itinerary-editor');
+    loadScript('itinerary-editor.js?v=20261128-final1','data-horizon-itinerary-editor');
     loadScript('planner-v2.js?v=20261128-audit2','data-horizon-planner-v2');
     loadScript('itinerary-pdf-fix.js?v=20261128-audit2','data-horizon-itinerary-pdf-fix');
     loadScript('itinerary-feasibility.js?v=20261127-2','data-horizon-itinerary-feasibility');
-    loadScript('email-delivery-v2.js?v=20261127-5','data-horizon-email-v2');
+    loadScript('email-delivery-v2.js?v=20261128-final1','data-horizon-email-v2');
   };
 
   const load=()=>{
     if(document.querySelector('script[data-horizon-travelers]')){loadEnhancements();return;}
-    const s=document.createElement('script');s.async=false;s.src='traveler-categories.js?v=20261119-4';s.dataset.horizonTravelers='1';
+    const s=document.createElement('script');s.async=false;s.src='traveler-categories.js?v=20261128-final1';s.dataset.horizonTravelers='1';
     s.onload=loadEnhancements;s.onerror=loadEnhancements;document.body.appendChild(s);
   };
 

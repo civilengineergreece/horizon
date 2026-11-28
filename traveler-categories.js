@@ -39,9 +39,9 @@ function installPlannerPatch(){
     const children=Math.max(0,n(v.children,0));
     const infants=Math.max(0,n(v.infants,0));
     return `<div class="fields traveler-age-grid">
-      <div class="field"><label>Ταξιδιώτες 12+ ετών</label><input class="control" id="adults" type="number" min="1" max="30" value="${adults}"></div>
-      <div class="field"><label>Παιδιά 2–11 ετών</label><input class="control" id="children" type="number" min="0" max="30" value="${children}"></div>
-      <div class="field"><label>Βρέφη κάτω των 2 ετών</label><input class="control" id="infants" type="number" min="0" max="30" value="${infants}"></div>
+      <div class="field"><label for="adults">Ταξιδιώτες 12+ ετών</label><input class="control" id="adults" type="number" min="1" max="30" value="${adults}"></div>
+      <div class="field"><label for="children">Παιδιά 2–11 ετών</label><input class="control" id="children" type="number" min="0" max="30" value="${children}"></div>
+      <div class="field"><label for="infants">Βρέφη κάτω των 2 ετών</label><input class="control" id="infants" type="number" min="0" max="30" value="${infants}"></div>
     </div><div class="traveler-age-note">Οι κατηγορίες ηλικίας βοηθούν το Horizon να υπολογίζει καλύτερα πτήσεις, διαμονή και συνολικό budget. Ορισμένες αεροπορικές υπηρεσίες έχουν δικά τους όρια ανά online αναζήτηση.</div>`;
   };
 
@@ -50,7 +50,7 @@ function installPlannerPatch(){
     const s=(typeof steps!=='undefined'&&typeof current!=='undefined')?steps[current]:null;
     if(s?.type!=='travelers')return originalCapture();
     const a=document.getElementById('adults'),c=document.getElementById('children'),i=document.getElementById('infants');
-    const adults=Number(a?.value),children=Number(c?.value),infants=Number(i?.value);
+    const adults=a?.value===''?NaN:Number(a?.value),children=c?.value===''?NaN:Number(c?.value),infants=i?.value===''?NaN:Number(i?.value);
     const previous=state[s.key]||{};
     const validAges=Array.isArray(previous.childrenAges)&&previous.childrenAges.length===children&&
       previous.childrenAges.every(age=>Number.isInteger(age)&&age>=2&&age<=11);

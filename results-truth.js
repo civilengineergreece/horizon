@@ -36,7 +36,7 @@ function cachedLiveFare(name){
   }catch{return null;}
 }
 function cachedSelectedStay(name){
-  const t=travelers(),d=flightDates(),raw=stateNow().travelers?.childrenAges;
+  const s=stateNow(),t=travelers(),from=s.dates?.from||'',nights=Math.max(0,Math.floor(Number(s.duration)||1)-1),d={from,to:from&&nights?addDays(from,nights):''},raw=s.travelers?.childrenAges;
   const ages=Array.isArray(raw)?raw.map(Number):[];
   if(t.children&&(ages.length!==t.children||ages.some(a=>!Number.isInteger(a)||a<2||a>11)))return null;
   const key='hz-hotel-selection-v1:'+

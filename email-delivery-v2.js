@@ -16,7 +16,9 @@ function patch(){
   document.querySelectorAll('.hz-itinerary-editor [data-email-pdf]').forEach(btn=>{
     btn.removeAttribute('data-email-pdf');
     btn.setAttribute('data-email-pdf-v2','1');
-    btn.textContent='Αποστολή PDF στο email';
+    const enabled=!!window.HORIZON_LIVE_CONFIG?.emailPdfEndpoint;
+    btn.disabled=!enabled;btn.textContent=enabled?'Αποστολή PDF στο email':'Αποστολή email μη διαθέσιμη';
+    btn.title=enabled?'':'Μπορείς να κατεβάσεις το PDF στη συσκευή σου.';
   });
 }
 function burst(){[0,90,240,650,1300].forEach(ms=>setTimeout(patch,ms));}
