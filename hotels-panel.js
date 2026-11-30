@@ -12,7 +12,7 @@ function installStyles(){
   const s=document.createElement('style');
   s.id=STYLE_ID;
   s.textContent=`
-    .hz-hotels-panel{margin-top:22px;padding:16px;border:1px solid rgba(255,122,22,.24);border-radius:16px;background:rgba(255,255,255,.025)}
+    .hz-room-comparison input{max-width:100%;width:120px;background:#102638;color:white;border:1px solid #678;padding:7px}.hz-room-comparison label{display:inline-block;margin:6px}.hz-room-comparison fieldset{min-width:0;margin:10px 0}.hz-hotels-panel{margin-top:22px;padding:16px;border:1px solid rgba(255,122,22,.24);border-radius:16px;background:rgba(255,255,255,.025)}
     .hz-hotels-panel h4{margin:0 0 6px;font-size:1rem}.hz-hotels-copy{color:#a7b6c1;font-size:.84rem;line-height:1.5;margin-bottom:14px}
     .hz-hotels-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
     .hz-hotel-chip{padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08)}
@@ -490,6 +490,48 @@ async function searchStays(panel,info,force=false){
     if(requestVersion===panel._hotelSearchVersion)btn.disabled=false;
   }
 }
+function addRoomComparison(panel,info){
+  if(info.adults<2)return;
+  const box=document.createElement('details');box.className='hz-room-comparison hz-hotel-detail';
+  box.innerHTML=`<summary>Σύγκριση για πολλά δωμάτια</summary><p>Ξεχωριστές αναζητήσεις ανά δωμάτιο. Η ταυτόχρονη διαθεσιμότητα, το ίδιο κατάλυμα και το τελικό συνολικό ποσό επιβεβαιώνονται στον πωλητή. Κάθε διαφορετική σύνθεση καταναλώνει αναζήτηση από το υπάρχον όριο.</p><label>Αριθμός δωματίων <select data-room-count aria-label="Αριθμός δωματίων">${Array.from({length:Math.min(5,info.adults)-1},(_,i)=>`<option>${i+2}</option>`).join('')}</select></label><div data-room-inputs></div><button type="button" class="hz-stay-load" data-room-search>Σύγκρινε δωμάτια</button><p data-room-status role="status"></p><div data-room-results></div>`;
+  panel.append(box);
+  const inputs=box.querySelector('[data-room-inputs]'),output=box.querySelector('[data-room-results]'),status=box.querySelector('[data-room-status]'),button=box.querySelector('[data-room-search]');
+  let version=0;
+  function invalidate(){version++;output.replaceChildren();status.textContent='Συμπλήρωσε τη σύνθεση κάθε δωματίου. Τουλάχιστον ένας ενήλικας ανά δωμάτιο.';button.disabled=false;}
+  function rows(){
+    invalidate();const count=Number(box.querySelector('[data-room-count]').value);
+    inputs.innerHTML=Array.from({length:count},(_,i)=>`<fieldset><legend>Δωμάτιο ${i+1}</legend><label>Ενήλικες <input data-room-adults type="number" min="1" max="10" value="${Math.floor(info.adults/count)+(i<info.adults%count?1:0)}"></label> <label>Ηλικίες παιδιών 2–11, με κόμμα <input data-room-ages type="text" placeholder="π.χ. 5,8" value="${i===0?esc(info.childrenAges.join(',')):''}"></label> <label>Βρέφη κάτω των 2 <input data-room-infants type="number" min="0" max="10" value="${i===0?info.infants:0}"></label></fieldset>`).join('');
+  }
+  box.querySelector('[data-room-count]').onchange=rows;inputs.addEventListener('input',invalidate);rows();
+  button.onclick=async()=>{
+    const rooms=[...inputs.querySelectorAll('fieldset')].map(row=>{
+      const raw=row.querySelector('[data-room-ages]').value.trim();
+      return {...info,adults:Number(row.querySelector('[data-room-adults]').value),infants:Number(row.querySelector('[data-room-infants]').value),childrenAges:raw?raw.split(',').map(x=>/^\d+$/.test(x.trim())?Number(x.trim()):NaN):[]};
+    });
+    rooms.forEach(r=>r.children=r.childrenAges.length);
+    if(rooms.some(r=>!Number.isInteger(r.adults)||r.adults<1||r.adults>10||!Number.isInteger(r.infants)||r.infants<0||r.infants>10||r.childrenAges.some(a=>!Number.isInteger(a)||a<2||a>11))||rooms.reduce((n,r)=>n+r.adults,0)!==info.adults||rooms.reduce((n,r)=>n+r.children,0)!==info.children||rooms.reduce((n,r)=>n+r.infants,0)!==info.infants){status.textContent='Έλεγξε τις ηλικίες και την κατανομή: το άθροισμα ενηλίκων, παιδιών και βρεφών πρέπει να συμφωνεί με τους ταξιδιώτες.';return;}
+    const current=++version;button.disabled=true;output.replaceChildren();
+    try{
+      for(let i=0;i<rooms.length;i++){
+        if(current!==version||!box.isConnected)return;
+        const r=rooms[i];status.textContent=`Αναζήτηση δωματίου ${i+1} από ${rooms.length}…`;
+        let data=localRead(r);
+        if(!data){
+          const response=await fetch(`${API_BASE}/stays`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({destination:r.name,checkInDate:r.checkIn,checkOutDate:r.checkOut,adults:r.adults,children:r.children,infants:r.infants,childrenAges:r.childrenAges,pageSize:20}),signal:AbortSignal.timeout(22000)});
+          data=await response.json();if(!response.ok||data.ok===false)throw new Error(data.error||'Η αναζήτηση δεν ολοκληρώθηκε.');
+          localWrite(r,data);
+        }
+        if(current!==version||!box.isConnected)return;
+        const section=document.createElement('section');
+        section.innerHTML=`<h5>Δωμάτιο ${i+1}: ${r.adults} ενήλικες, ${r.children} παιδιά, ${r.infants} βρέφη</h5>`+(data.results?.length?data.results.map((item,j)=>resultCard(item,r.nights,j,r,data.retrievedAt)).join(''):'<p>Δεν βρέθηκαν προσφορές για αυτή τη σύνθεση.</p>');
+        // Individual room prices must never overwrite the whole-party budget.
+        section.querySelectorAll('button').forEach(b=>b.remove());output.append(section);
+      }
+      status.textContent='Η σύγκριση ολοκληρώθηκε. Οι τιμές αφορούν ξεχωριστές αναζητήσεις και δεν εγγυώνται ταυτόχρονη διαθεσιμότητα. Επιβεβαίωσε όλα τα δωμάτια στον πωλητή πριν την κράτηση.';
+    }catch(e){if(current===version)status.textContent='Η σύγκριση δεν ολοκληρώθηκε για όλα τα δωμάτια: '+String(e.message||e);}
+    finally{if(current===version)button.disabled=false;}
+  };
+}
 function renderPanel(pane,name){
   removeLegacyStayLinks(pane);
   pane.querySelectorAll('.hz-live-wrap').forEach(el=>el.remove());
@@ -540,6 +582,7 @@ function renderPanel(pane,name){
   panel.querySelector('.hz-hotel-next-page').addEventListener('click',()=>loadNextPage(panel));
   panel.querySelector('.hz-stay-results').addEventListener('click',e=>{const btn=e.target.closest?.('[data-hotel-index]');if(btn)selectStay(panel,Number(btn.dataset.hotelIndex));const detail=e.target.closest?.('[data-hotel-details-index]');if(detail)showRoomDetails(panel,Number(detail.dataset.hotelDetailsIndex));});
   panel.querySelector('.hz-hotel-detail').addEventListener('click',e=>{const room=e.target.closest?.('[data-hotel-room-index]');if(room)selectRoom(panel,Number(room.dataset.hotelRoomIndex));});
+  addRoomComparison(panel,info);
 }
 function addPanel(overlay){
   const name=overlay.querySelector('.hd-head h3')?.textContent?.trim();if(!name)return;

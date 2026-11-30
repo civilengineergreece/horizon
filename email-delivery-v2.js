@@ -3,6 +3,25 @@
 const CONSENT_VERSION='2026-11-27';
 const SCRIPT='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 let turnstilePromise;
+let capabilityRequest=null,capabilityCheckedAt=0;
+const API_BASE=String(window.HORIZON_LIVE_CONFIG?.apiBase||'').replace(/\/$/,'');
+function isReady(){const c=window.HORIZON_LIVE_CONFIG||{};return !!(c.emailPdfEndpoint&&c.turnstileSiteKey);}
+async function discoverEmail(){
+  if(capabilityRequest||Date.now()-capabilityCheckedAt<60000||!API_BASE)return;
+  capabilityCheckedAt=Date.now();
+  capabilityRequest=(async()=>{
+    const config=window.HORIZON_LIVE_CONFIG;
+    try{
+      const response=await fetch(API_BASE+'/email-capabilities',{cache:'no-store',signal:AbortSignal.timeout(8000)});
+      const data=await response.json();
+      if(!response.ok||data.ok!==true||data.enabled!==true||data.consentVersion!==CONSENT_VERSION||
+        !/^[A-Za-z0-9_-]{10,100}$/.test(data.turnstileSiteKey||''))throw new Error('Email unavailable');
+      config.emailPdfEndpoint=API_BASE+'/email-pdf';config.turnstileSiteKey=data.turnstileSiteKey;
+    }catch{delete config.emailPdfEndpoint;delete config.turnstileSiteKey;}
+    finally{capabilityRequest=null;patch();}
+  })();
+  await capabilityRequest;
+}
 function status(editor,text,ok=false){
   const el=editor.querySelector('.hz-edit-status');
   if(el){el.textContent=text;el.style.color=ok?'#8ae5b5':'#c3d0db';}
@@ -13,13 +32,19 @@ function bytesToBase64(bytes){
   return btoa(bin);
 }
 function patch(){
-  document.querySelectorAll('.hz-itinerary-editor [data-email-pdf]').forEach(btn=>{
+  const buttons=document.querySelectorAll('.hz-itinerary-editor [data-email-pdf],.hz-itinerary-editor [data-email-pdf-v2]');
+  buttons.forEach(btn=>{
     btn.removeAttribute('data-email-pdf');
     btn.setAttribute('data-email-pdf-v2','1');
-    const enabled=!!window.HORIZON_LIVE_CONFIG?.emailPdfEndpoint;
-    btn.disabled=!enabled;btn.textContent=enabled?'Αποστολή PDF στο email':'Αποστολή email μη διαθέσιμη';
-    btn.title=enabled?'':'Μπορείς να κατεβάσεις το PDF στη συσκευή σου.';
+    const enabled=isReady();
+    btn.disabled=btn.dataset.sending==='1';btn.textContent=enabled?'Αποστολή PDF στο email':'PDF μέσω της εφαρμογής email';
+    btn.title=enabled?'':'Δωρεάν, χωρίς νέο λογαριασμό. Η αποστολή ολοκληρώνεται από εσένα στην εφαρμογή σου.';
+    const editor=btn.closest('.hz-itinerary-editor');
+    editor.querySelector('.hz-email-consent')?.toggleAttribute('hidden',!enabled);
+    const note=editor.querySelector('.hz-email-privacy');
+    if(note)note.textContent=enabled?'Η αποστολή είναι προαιρετική. Μπορείς πάντα να κατεβάσεις το PDF χωρίς email.':'Χωρίς νέο λογαριασμό: ετοίμασε το PDF και άνοιξε την εφαρμογή email. Αν η συσκευή δεν υποστηρίζει κοινοποίηση αρχείων, επισύναψε το κατεβασμένο PDF χειροκίνητα. Δεν γίνεται αυτόματη αποστολή.';
   });
+  if(buttons.length)void discoverEmail();
 }
 function burst(){[0,90,240,650,1300].forEach(ms=>setTimeout(patch,ms));}
 function loadTurnstile(){
@@ -49,6 +74,7 @@ async function initializeChallenge(editor,siteKey){
   });
 }
 async function sendPdf(editor,btn){
+  if(!isReady()){await localEmail(editor,btn);return;}
   const email=editor.querySelector('[data-email]')?.value?.trim()||'';
   if(!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)){
     status(editor,'Συμπλήρωσε έγκυρο email παραλαβής.');return;
@@ -70,6 +96,7 @@ async function sendPdf(editor,btn){
   // A token is consumed exactly once, even if the request times out.
   editor._hzEmailTurnstileToken=null;
   try{
+    btn.dataset.sending='1';
     btn.disabled=true;
     const api=window.HORIZON_PLANNER_V2_PDF;
     if(!api)throw new Error('Ο δημιουργός PDF δεν είναι διαθέσιμος.');
@@ -94,8 +121,39 @@ async function sendPdf(editor,btn){
   }finally{
     try{if(editor._hzEmailTurnstileWidget!==undefined)
       window.turnstile?.reset(editor._hzEmailTurnstileWidget);}catch{}
-    btn.disabled=false;
+    delete btn.dataset.sending;
+    btn.disabled=!isReady();
   }
+}
+async function localEmail(editor,btn){
+  btn.dataset.sending='1';btn.disabled=true;
+  try{
+    const api=window.HORIZON_PLANNER_V2_PDF;
+    if(!api)throw new Error('Ο δημιουργός PDF δεν είναι ακόμη διαθέσιμος.');
+    status(editor,'Δημιουργία PDF στη συσκευή σου…');
+    const data=api.collect(editor),bytes=await api.makePdf(data);
+    const file=new File([bytes],`Horizon-${api.fileName(data.name)}-Planner.pdf`,{type:'application/pdf'});
+    let actions=editor.querySelector('[data-local-email-actions]');
+    if(!actions){actions=document.createElement('div');actions.dataset.localEmailActions='1';btn.parentElement.after(actions);}
+    actions.replaceChildren();
+    const download=document.createElement('a');
+    if(editor._localPdfUrl)URL.revokeObjectURL(editor._localPdfUrl);
+    editor._localPdfUrl=URL.createObjectURL(file);
+    download.href=editor._localPdfUrl;download.download=file.name;download.textContent='1. Κατέβασε το PDF';
+    const draft=document.createElement('a');
+    const email=editor.querySelector('[data-email]')?.value?.trim()||'';
+    const recipient=/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)?email:'';
+    draft.href='mailto:'+encodeURIComponent(recipient)+'?subject='+encodeURIComponent('Το ταξίδι μου — HORIZON')+'&body='+encodeURIComponent('Το PDF ταξιδιού μου από το HORIZON.\n\nΠριν την αποστολή: επισύναψε το PDF που κατέβασες.');
+    draft.textContent='2. Άνοιξε email και επισύναψε το PDF';
+    actions.append(download,document.createElement('br'),draft);
+    if(navigator.canShare?.({files:[file]})){
+      const share=document.createElement('button');share.type='button';share.textContent='Κοινοποίηση PDF στην εφαρμογή μου';
+      share.onclick=async()=>{try{await navigator.share({files:[file],title:'HORIZON Planner'});status(editor,'Το PDF παραδόθηκε στην εφαρμογή κοινοποίησης. Η παράδοση email δεν επιβεβαιώνεται από το HORIZON.');}catch(e){status(editor,e.name==='AbortError'?'Η κοινοποίηση ακυρώθηκε.':'Η κοινοποίηση δεν ολοκληρώθηκε. Χρησιμοποίησε τη λήψη PDF.');}};
+      actions.prepend(share,document.createElement('br'));
+    }
+    status(editor,'Το PDF είναι έτοιμο. Επίλεξε κοινοποίηση ή λήψη και άνοιγμα email. Δεν έχει σταλεί email.',true);
+  }catch(e){status(editor,String(e.message||'Δεν δημιουργήθηκε το PDF.'));}
+  finally{delete btn.dataset.sending;btn.disabled=false;}
 }
 function install(){
   burst();

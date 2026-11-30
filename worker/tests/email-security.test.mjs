@@ -11,6 +11,25 @@ const makeEnv=(rateLimit={limit:async()=>({success:true})})=>({
   RESEND_API_KEY:'secret-for-unit-only',TURNSTILE_SECRET_KEY:'turnstile-unit-only',
   EMAIL_PDF_RATE_LIMIT:rateLimit
 });
+
+test('email capability discovery exposes only a public key after complete configuration, without billing',async()=>{
+  const mock=mockOutbound(()=>{throw Error('No provider calls during discovery');});
+  try{
+    const request=new Request(root+'/email-capabilities',{headers:{origin}});
+    for(const env of [{},makeEnv(),{...makeEnv(),TURNSTILE_SITE_KEY:'invalid key'}]){
+      const res=await worker.fetch(request,env,{}),data=await res.json();
+      assert.equal(res.status,200);assert.equal(data.enabled,false);assert.equal(data.turnstileSiteKey,null);
+    }
+    const env={...makeEnv(),TURNSTILE_SITE_KEY:'public_site_key_12345'};
+    const res=await worker.fetch(request,env,{}),data=await res.json();
+    assert.equal(data.enabled,true);assert.equal(data.turnstileSiteKey,env.TURNSTILE_SITE_KEY);
+    assert.equal(res.headers.get('access-control-allow-origin'),origin);
+    assert.equal(res.headers.get('cache-control'),'no-store');
+    const serialized=JSON.stringify(data);
+    for(const secret of [env.RESEND_API_KEY,env.TURNSTILE_SECRET_KEY,env.EMAIL_FROM])assert.ok(!serialized.includes(secret));
+    assert.equal(mock.requests.length,0);
+  }finally{mock.restore();}
+});
 function req(data=payload,extraHeaders={}){
   return new Request(root+'/email-pdf',{method:'POST',
     headers:{origin,'content-type':'application/json','CF-Connecting-IP':'203.0.113.12',...extraHeaders},
@@ -176,5 +195,22 @@ test('invalid PDF/large payload and provider errors expose no keys, email or fil
     assert.ok(!body.includes(env.RESEND_API_KEY));
     assert.ok(!body.includes('Provider said'));
     assert.equal(mock.requests.length,2);
+  }finally{mock.restore();}
+});
+
+
+test('Brevo uses the server secret and sends the requested PDF attachment',async()=>{
+  const mock=mockOutbound((url,options)=>{
+    if(url.includes('siteverify'))return Response.json({success:true,action:'email_pdf',hostname:'civilengineergreece.github.io'});
+    assert.equal(url,'https://api.brevo.com/v3/smtp/email');
+    assert.equal(options.headers['api-key'],'brevo-test-secret');
+    const body=JSON.parse(options.body);assert.equal(body.to[0].email,payload.email);
+    assert.equal(body.attachment[0].content,pdf);assert.equal(body.attachment[0].name,payload.filename);
+    return Response.json({messageId:'test-only'},{status:201});
+  });
+  try{
+    const env={...makeEnv(),EMAIL_PROVIDER:'brevo',BREVO_API_KEY:'brevo-test-secret'};delete env.RESEND_API_KEY;
+    assert.equal((await worker.fetch(req(),env,{})).status,200);assert.equal(mock.requests.length,2);
+    delete env.BREVO_API_KEY;assert.equal((await worker.fetch(req(),env,{})).status,503);
   }finally{mock.restore();}
 });

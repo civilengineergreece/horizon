@@ -30,8 +30,11 @@ function deny(request,env,status,code,message){
 }
 function clean(v,max=200){return typeof v==='string'?v.trim().slice(0,max):'';}
 function validEmail(v){return typeof v==='string'&&v.length<=254&&/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v);}
+function emailProvider(env){return env.EMAIL_PROVIDER||'resend';}
 function configured(env){
-  return env.EMAIL_PDF_ENABLED==='true'&&!!env.RESEND_API_KEY&&!!env.TURNSTILE_SECRET_KEY&&
+  const provider=emailProvider(env);
+  const key=provider==='brevo'?env.BREVO_API_KEY:provider==='resend'?env.RESEND_API_KEY:null;
+  return env.EMAIL_PDF_ENABLED==='true'&&!!key&&!!env.TURNSTILE_SECRET_KEY&&
     validEmail(clean(env.EMAIL_FROM,254))&&typeof env.EMAIL_PDF_RATE_LIMIT?.limit==='function';
 }
 function validPdf(b64){
@@ -141,11 +144,15 @@ async function emailPdf(request,env){
     if(recipientResult?.success!==true)return deny(request,env,429,'EMAIL_RATE_LIMIT','Πολλά αιτήματα. Δοκίμασε αργότερα.');
   }catch{return deny(request,env,503,'EMAIL_PROTECTION_UNAVAILABLE','Η ασφαλής αποστολή δεν είναι διαθέσιμη.');}
   try{
-    const result=await fetch('https://api.resend.com/emails',{
-      method:'POST',headers:{authorization:`Bearer ${env.RESEND_API_KEY}`,'content-type':'application/json'},
-      body:JSON.stringify({from:env.EMAIL_FROM,to:[email],subject:'Το PDF ταξιδιού από το HORIZON',
-        html:'<div style="font-family:Arial,sans-serif"><h2>HORIZON Planner</h2><p>Σου επισυνάπτουμε το PDF ταξιδιού που ζήτησες. Δεν αποτελεί επιβεβαίωση κράτησης ή πληρωμής.</p></div>',
-        attachments:[{filename,content:input.pdfBase64}]}),
+    const brevo=emailProvider(env)==='brevo';
+    const subject='Το PDF ταξιδιού από το HORIZON';
+    const html='<h2>HORIZON Planner</h2><p>Σου επισυνάπτουμε το PDF ταξιδιού που ζήτησες. Δεν αποτελεί επιβεβαίωση κράτησης ή πληρωμής.</p>';
+    const body=brevo?{sender:{email:env.EMAIL_FROM,name:'HORIZON'},to:[{email}],subject,htmlContent:html,
+      attachment:[{name:filename,content:input.pdfBase64}]}:
+      {from:env.EMAIL_FROM,to:[email],subject,html,attachments:[{filename,content:input.pdfBase64}]};
+    const result=await fetch(brevo?'https://api.brevo.com/v3/smtp/email':'https://api.resend.com/emails',{
+      method:'POST',headers:{...(brevo?{'api-key':env.BREVO_API_KEY}:{authorization:`Bearer ${env.RESEND_API_KEY}`}), 'content-type':'application/json'},
+      body:JSON.stringify(body),
       signal:AbortSignal.timeout(12000)});
     if(!result.ok)return deny(request,env,502,'EMAIL_PROVIDER_ERROR','Η αποστολή απέτυχε. Κατέβασε το PDF.');
     return reply(request,env,{ok:true,status:'submitted_to_email_provider'},200);
@@ -154,6 +161,16 @@ async function emailPdf(request,env){
 export default {
   async fetch(request,env,ctx){
     const url=new URL(request.url);
+    if(url.pathname==='/email-capabilities'){
+      if(request.method!=='GET')return deny(request,env,405,'METHOD_NOT_ALLOWED','Χρησιμοποίησε GET.');
+      const siteKey=clean(env.TURNSTILE_SITE_KEY,100);
+      const publicKeyValid=/^[A-Za-z0-9_-]{10,100}$/.test(siteKey);
+      const enabled=configured(env)&&publicKeyValid;
+      return reply(request,env,{ok:true,enabled,provider:emailProvider(env)==='brevo'?'Brevo':'Resend',
+        turnstileSiteKey:enabled?siteKey:null,consentVersion:CONSENT_VERSION,
+        maxPdfBytes:6_000_000,requiresConsent:true,requiresHumanVerification:true,
+        deliveryStatus:'provider_acceptance_not_delivery_confirmation'},200);
+    }
     if(url.pathname==='/email-pdf'){
       if(request.method==='OPTIONS'){
         if(request.headers.get('Origin')!==allowedOrigin(env))

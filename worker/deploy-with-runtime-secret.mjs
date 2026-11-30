@@ -11,7 +11,12 @@ if (!key) {
 }
 
 const secretFile = join(tmpdir(), `horizon-secrets-${crypto.randomUUID()}.json`);
-await writeFile(secretFile, JSON.stringify({ SERPAPI_API_KEY: key }), { mode: 0o600 });
+const secrets={SERPAPI_API_KEY:key};
+// Optional build secrets are transferred only when supplied; never erase existing runtime secrets.
+for(const name of ['RESEND_API_KEY','BREVO_API_KEY','TURNSTILE_SECRET_KEY']){
+  if(process.env[name])secrets[name]=process.env[name];
+}
+await writeFile(secretFile, JSON.stringify(secrets), { mode: 0o600 });
 
 try {
   const child = spawn('npx', ['wrangler', 'deploy', '--secrets-file', secretFile], {
