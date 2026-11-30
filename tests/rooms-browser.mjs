@@ -14,6 +14,8 @@ try{
   const overlay=document.createElement('div');overlay.className='horizon-detail-overlay';overlay.style.cssText='position:static;display:block;overflow:visible';
   overlay.innerHTML='<div class="hd-head"><h3>Room Test</h3></div><div data-pane="stay"></div>';document.body.replaceChildren(overlay);window.HorizonHotels.refresh();
  });
+ assert.equal(await page.locator('.hz-hotels-panel .hz-stay-load').count(),1);
+ assert.equal(await page.locator('.hz-hotels-panel .hz-hotel-detail').count(),1);
  await page.locator('.hz-room-comparison summary').click();
  await page.locator('[data-room-adults]').first().fill('1');
  await page.locator('[data-room-search]').click();

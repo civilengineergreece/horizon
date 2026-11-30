@@ -76,7 +76,7 @@ window.HORIZON_LIVE_CONFIG={
     loadScript('results-truth.js?v=20261128-final1','data-horizon-results-truth');
     loadScript('transport-label-fix.js?v=20260822-2','data-horizon-transport-labels');
     loadScript('hotel-climate-fee.js?v=20261119-2','data-horizon-hotel-climate-fee');
-    loadScript('hotels-panel.js?v=20261130-rooms-email1','data-horizon-hotels-panel');
+    loadScript('hotels-panel.js?v=20261130-rooms-email2','data-horizon-hotels-panel');
     loadScript('hotels-map.js?v=20261119-1','data-horizon-hotels-map');
     loadScript('hotel-checkout-audit.js?v=20261119-6','data-horizon-hotel-checkout-audit');
     loadScript('flight-ground-cost.js?v=20261119-1','data-horizon-flight-ground-cost');
@@ -100,7 +100,7 @@ window.HORIZON_LIVE_CONFIG={
     loadScript('planner-v2.js?v=20261128-audit2','data-horizon-planner-v2');
     loadScript('itinerary-pdf-fix.js?v=20261128-audit2','data-horizon-itinerary-pdf-fix');
     loadScript('itinerary-feasibility.js?v=20261127-2','data-horizon-itinerary-feasibility');
-    loadScript('email-delivery-v2.js?v=20261130-rooms-email1','data-horizon-email-v2');
+    loadScript('email-delivery-v2.js?v=20261130-rooms-email2','data-horizon-email-v2');
   };
 
   const load=()=>{

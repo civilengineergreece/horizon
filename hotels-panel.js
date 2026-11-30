@@ -12,7 +12,7 @@ function installStyles(){
   const s=document.createElement('style');
   s.id=STYLE_ID;
   s.textContent=`
-    .hz-room-comparison input{max-width:100%;width:120px;background:#102638;color:white;border:1px solid #678;padding:7px}.hz-room-comparison label{display:inline-block;margin:6px}.hz-room-comparison fieldset{min-width:0;margin:10px 0}.hz-hotels-panel{margin-top:22px;padding:16px;border:1px solid rgba(255,122,22,.24);border-radius:16px;background:rgba(255,255,255,.025)}
+    .hz-room-comparison{margin-top:16px;padding:12px;border:1px solid #436678;border-radius:12px}.hz-room-card{padding:12px;margin:10px 0;border:1px solid #436678;border-radius:10px}.hz-room-comparison input{max-width:100%;width:120px;background:#102638;color:white;border:1px solid #678;padding:7px}.hz-room-comparison label{display:inline-block;margin:6px}.hz-room-comparison fieldset{min-width:0;margin:10px 0}.hz-hotels-panel{margin-top:22px;padding:16px;border:1px solid rgba(255,122,22,.24);border-radius:16px;background:rgba(255,255,255,.025)}
     .hz-hotels-panel h4{margin:0 0 6px;font-size:1rem}.hz-hotels-copy{color:#a7b6c1;font-size:.84rem;line-height:1.5;margin-bottom:14px}
     .hz-hotels-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
     .hz-hotel-chip{padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08)}
@@ -492,8 +492,8 @@ async function searchStays(panel,info,force=false){
 }
 function addRoomComparison(panel,info){
   if(info.adults<2)return;
-  const box=document.createElement('details');box.className='hz-room-comparison hz-hotel-detail';
-  box.innerHTML=`<summary>Σύγκριση για πολλά δωμάτια</summary><p>Ξεχωριστές αναζητήσεις ανά δωμάτιο. Η ταυτόχρονη διαθεσιμότητα, το ίδιο κατάλυμα και το τελικό συνολικό ποσό επιβεβαιώνονται στον πωλητή. Κάθε διαφορετική σύνθεση καταναλώνει αναζήτηση από το υπάρχον όριο.</p><label>Αριθμός δωματίων <select data-room-count aria-label="Αριθμός δωματίων">${Array.from({length:Math.min(5,info.adults)-1},(_,i)=>`<option>${i+2}</option>`).join('')}</select></label><div data-room-inputs></div><button type="button" class="hz-stay-load" data-room-search>Σύγκρινε δωμάτια</button><p data-room-status role="status"></p><div data-room-results></div>`;
+  const box=document.createElement('details');box.className='hz-room-comparison';
+  box.innerHTML=`<summary>Σύγκριση για πολλά δωμάτια</summary><p>Ξεχωριστές αναζητήσεις ανά δωμάτιο. Η ταυτόχρονη διαθεσιμότητα, το ίδιο κατάλυμα και το τελικό συνολικό ποσό επιβεβαιώνονται στον πωλητή. Κάθε διαφορετική σύνθεση καταναλώνει αναζήτηση από το υπάρχον όριο.</p><label>Αριθμός δωματίων <select data-room-count aria-label="Αριθμός δωματίων">${Array.from({length:Math.min(5,info.adults)-1},(_,i)=>`<option>${i+2}</option>`).join('')}</select></label><div data-room-inputs></div><button type="button" class="hz-hotel-detail-btn" data-room-search>Σύγκρινε δωμάτια</button><p data-room-status role="status"></p><div data-room-results></div>`;
   panel.append(box);
   const inputs=box.querySelector('[data-room-inputs]'),output=box.querySelector('[data-room-results]'),status=box.querySelector('[data-room-status]'),button=box.querySelector('[data-room-search]');
   let version=0;
@@ -525,7 +525,7 @@ function addRoomComparison(panel,info){
         const section=document.createElement('section');
         section.innerHTML=`<h5>Δωμάτιο ${i+1}: ${r.adults} ενήλικες, ${r.children} παιδιά, ${r.infants} βρέφη</h5>`+(data.results?.length?data.results.map((item,j)=>resultCard(item,r.nights,j,r,data.retrievedAt)).join(''):'<p>Δεν βρέθηκαν προσφορές για αυτή τη σύνθεση.</p>');
         // Individual room prices must never overwrite the whole-party budget.
-        section.querySelectorAll('button').forEach(b=>b.remove());output.append(section);
+        section.querySelectorAll('button').forEach(b=>b.remove());section.querySelectorAll('[data-hotel-card-index]').forEach(card=>{card.removeAttribute('data-hotel-card-index');card.classList.replace('hz-stay-card','hz-room-card');});output.append(section);
       }
       status.textContent='Η σύγκριση ολοκληρώθηκε. Οι τιμές αφορούν ξεχωριστές αναζητήσεις και δεν εγγυώνται ταυτόχρονη διαθεσιμότητα. Επιβεβαίωσε όλα τα δωμάτια στον πωλητή πριν την κράτηση.';
     }catch(e){if(current===version)status.textContent='Η σύγκριση δεν ολοκληρώθηκε για όλα τα δωμάτια: '+String(e.message||e);}
