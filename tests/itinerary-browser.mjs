@@ -5,6 +5,8 @@ const browser=await chromium.launch({channel:'chrome',headless:true});
 const page=await browser.newPage({viewport:{width:390,height:844}});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 try{
+  await page.route('**/email-capabilities',r=>r.fulfill({json:{ok:true,enabled:false},headers:{'access-control-allow-origin':'*'}}));
+  let emailRequests=0;await page.route('**/email-pdf',r=>{emailRequests++;return r.abort();});
   await page.goto(process.env.HORIZON_TEST_URL||'http://127.0.0.1:8765/');
   await page.waitForFunction(()=>window.HORIZON_PLANNER_V2_PDF&&window.__HZ_UNSURE_BIND__);
   await page.evaluate(()=>{
@@ -20,7 +22,9 @@ try{
   const before=await page.locator('.hz-edit-row').count();
   await page.locator('[data-add-row]').first().click();assert.equal(await page.locator('.hz-edit-row').count(),before+1);
   await page.locator('[data-remove-row]').last().click();assert.equal(await page.locator('.hz-edit-row').count(),before);
-  assert.equal(await page.locator('[data-email-pdf-v2]').isDisabled(),true);
+  assert.equal(await page.locator('[data-email-pdf-v2]').isDisabled(),false);
+  assert.match(await page.locator('[data-email-pdf-v2]').innerText(),/εφαρμογής email/);
+  assert.equal(emailRequests,0);
   const data=await page.evaluate(()=>window.HORIZON_PLANNER_V2_PDF.collect(document.querySelector('.hz-itinerary-editor')));
   assert.equal(data.days.length,3);assert.ok(data.days[0].rows.some(r=>r.text.includes('Δοκιμή ελληνικών')));
   assert.equal(new URL(data.mapUrl).pathname,new URL('map.html',page.url()).pathname);
@@ -37,5 +41,5 @@ try{
   await page.locator('[data-save-itinerary]').click();
   assert.ok((await page.locator('.hz-edit-status').innerText()).includes('δεν είναι διαθέσιμη'));
   assert.deepEqual(errors,[]);
-  console.log('PASS: itinerary editing, row add/remove, persistence, Greek PDF download, map URL, disabled unconfigured email');
+  console.log('PASS: itinerary editing, row add/remove, persistence, Greek PDF download, map URL, account-free email option without automatic delivery');
 }finally{await browser.close();}

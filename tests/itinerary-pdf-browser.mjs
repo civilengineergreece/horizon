@@ -24,6 +24,8 @@ async function closeItinerary(){
   await page.locator('.horizon-detail-overlay').waitFor({state:'detached',timeout:15000});
 }
 try{
+  await page.route('**/email-capabilities',r=>r.fulfill({json:{ok:true,enabled:false},headers:{'access-control-allow-origin':'*'}}));
+  let emailRequests=0;await page.route('**/email-pdf',r=>{emailRequests++;return r.abort();});
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
   await page.waitForFunction(()=>
     Array.isArray(window.HORIZON_DESTINATIONS)&&
@@ -47,19 +49,18 @@ try{
   await openItinerary();
   assert.equal(await page.locator('.hz-itinerary-editor .hz-edit-day').count(),3);
   const consent=page.locator('.hz-itinerary-editor [data-email-consent]');
-  await consent.waitFor({timeout:15000});
-  assert.equal(await consent.isChecked(),false,'Email consent must start unchecked');
+  await consent.waitFor({state:'attached',timeout:15000});
+  assert.equal(await consent.isChecked(),false,'Provider consent stays unchecked');
+  assert.equal(await consent.isVisible(),false,'Local sharing needs no provider consent');
   const emailButton=page.locator('.hz-itinerary-editor [data-email-pdf-v2]');
   await emailButton.waitFor({timeout:15000});
   await page.locator('.hz-itinerary-editor [data-email]').fill('user@example.test');
-  assert.equal(await emailButton.isDisabled(),true,'Unconfigured email must be visibly unavailable');
-  // Exercise consent/provider guards even if another script incorrectly enables the button.
-  await emailButton.evaluate(button=>{button.disabled=false;});
-  await emailButton.dispatchEvent('click');
-  assert.match(await page.locator('.hz-edit-status').textContent(),/συγκατάθεση|διαβίβαση/);
-  await consent.check();
-  await emailButton.dispatchEvent('click');
-  assert.match(await page.locator('.hz-edit-status').textContent(),/δεν έχει ενεργοποιηθεί/);
+  assert.equal(await emailButton.isDisabled(),false,'Account-free sharing remains available');
+  await emailButton.click();
+  await page.locator('[data-local-email-actions] a[download]').waitFor({timeout:60000});
+  assert.match(await page.locator('.hz-edit-status').textContent(),/Δεν έχει σταλεί email/);
+  assert.equal(emailRequests,0,'Local PDF sharing never calls the email relay');
+  assert.match(await page.locator('[data-local-email-actions] a[href^="mailto:"]').getAttribute('href'),/subject=/);
   const challengeLoaded=await page.evaluate(()=>[...document.scripts].some(x=>
     x.src.includes('challenges.cloudflare.com/turnstile/')));
   assert.equal(challengeLoaded,false,'No third-party challenge loaded before email is configured');
@@ -72,7 +73,7 @@ try{
   }
   assert.equal(await page.locator('footer a[href="./privacy.html"]').count(),1);
   assert.equal(await page.locator('footer a[href="./terms.html"]').count(),1);
-  console.log('PASS: Stage 5 privacy/terms, non-prechecked email consent and inactive provider fail closed');
+  console.log('PASS: Stage 5 privacy/terms, account-free PDF sharing and no relay requests');
   const title=page.locator('.hz-itinerary-editor .hz-day-title').first();
   const activity=page.locator('.hz-itinerary-editor .hz-slot-text').first();
   const low=page.locator('.hz-itinerary-editor [data-hz-budget-low]').first();

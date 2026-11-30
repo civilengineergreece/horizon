@@ -40,7 +40,8 @@ function patch(){
     btn.disabled=btn.dataset.sending==='1';btn.textContent=enabled?'Αποστολή PDF στο email':'PDF μέσω της εφαρμογής email';
     btn.title=enabled?'':'Δωρεάν, χωρίς νέο λογαριασμό. Η αποστολή ολοκληρώνεται από εσένα στην εφαρμογή σου.';
     const editor=btn.closest('.hz-itinerary-editor');
-    editor.querySelector('.hz-email-consent')?.toggleAttribute('hidden',!enabled);
+    const consent=editor.querySelector('.hz-email-consent');
+    if(consent){consent.hidden=!enabled;consent.style.display=enabled?'':'none';}
     const note=editor.querySelector('.hz-email-privacy');
     if(note)note.textContent=enabled?'Η αποστολή είναι προαιρετική. Μπορείς πάντα να κατεβάσεις το PDF χωρίς email.':'Χωρίς νέο λογαριασμό: ετοίμασε το PDF και άνοιξε την εφαρμογή email. Αν η συσκευή δεν υποστηρίζει κοινοποίηση αρχείων, επισύναψε το κατεβασμένο PDF χειροκίνητα. Δεν γίνεται αυτόματη αποστολή.';
   });
