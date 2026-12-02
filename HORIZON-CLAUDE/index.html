@@ -5,138 +5,137 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HORIZON — Σχεδιασμός ταξιδιού</title>
 <style>
-:root{--bg:#06111c;--panel:#0c1c2b;--text:#f6f8fa;--muted:#a9b5c0;--or:#ff7a16;--line:rgba(255,255,255,.14)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,"Segoe UI",sans-serif}
-main{max-width:720px;margin:auto;padding:24px 18px 60px}
-h1{font-size:1.6rem;margin:0}h2{font-size:1.25rem;margin:22px 0 10px}
-.muted{color:var(--muted)}
-.bar{height:4px;background:var(--line);border-radius:4px;margin:14px 0 6px}
-.bar i{display:block;height:100%;width:20%;background:var(--or);border-radius:4px}
-.row{display:flex;flex-wrap:wrap;gap:8px}
-button,select,input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
-button{cursor:pointer}
-button.on{border-color:var(--or);background:rgba(255,122,22,.16)}
-button.go{background:var(--or);border-color:var(--or);color:#1a0c00;font-weight:700}
-:focus-visible{outline:2px solid var(--or);outline-offset:2px}
-label{display:block;margin:14px 0 6px}
-.nav{display:flex;justify-content:space-between;margin-top:26px}
-.err{color:#ff8f80;min-height:1.4em;margin-top:10px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.card b{font-size:1.05rem}.tag{font-size:.85rem;color:var(--muted)}
-a.btn{color:var(--or);text-decoration:none;border:1px solid var(--or);border-radius:10px;padding:8px 12px;font-weight:600}
-.r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.px{font-weight:700;text-align:right}.px small{display:block;font-weight:400;color:var(--muted);max-width:190px}
-.note{font-size:.88rem;color:var(--muted);border-left:3px solid var(--or);padding-left:12px;margin:14px 0}
-</style>
+:root{--bg:#06111c;--panel:#0c1c2b;--text:#f6f8fa;--muted:#a9b5c0;--orange:#ff7a16;--orange2:#ff9d4d;--line:rgba(255,255,255,.11);--soft:rgba(255,122,22,.14);--good:#65d39a;--warn:#ffd27a;--bad:#ff8f80;--radius:22px;--shadow:0 25px 70px rgba(0,0,0,.35);--shell:min(1180px,92vw)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at 70% -10%,#153651 0,transparent 32%),linear-gradient(180deg,#07131f 0,#06111c 45%,#07131f 100%);line-height:1.55}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}.shell{width:var(--shell);margin:auto}.hidden{display:none!important}.eyebrow{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--orange2);font-weight:800}.muted{color:var(--muted)}.tiny{font-size:.78rem}
+.header{position:sticky;top:0;z-index:50;background:rgba(6,17,28,.76);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.06)}.nav{height:74px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:.14em}.mark{width:36px;height:36px;border:2px solid var(--orange);border-radius:50%;position:relative;box-shadow:0 0 0 7px rgba(255,122,22,.07)}.mark:after{content:"";position:absolute;width:14px;height:2px;background:var(--orange);right:-5px;top:16px;transform:rotate(-40deg);transform-origin:right}.navlinks{display:flex;gap:28px;color:#d9e2e8;font-size:.93rem}.navlinks a:hover{color:var(--orange2)}.nav-cta{padding:.7rem 1rem;border:1px solid rgba(255,122,22,.6);border-radius:10px;background:linear-gradient(180deg,#ff8b29,#df5e08);font-weight:800}
+.hero{padding:92px 0 58px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;inset:auto -10% -30% 45%;height:420px;background:radial-gradient(circle,rgba(255,122,22,.16),transparent 65%);pointer-events:none}.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:54px;align-items:center}.hero h1{font-size:clamp(2.9rem,6vw,6.1rem);line-height:.92;margin:.45rem 0 1.2rem;letter-spacing:-.055em}.hero h1 span{display:block;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35)}.hero p{max-width:650px;font-size:1.12rem;color:#bdc8d1}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.btn{border:1px solid var(--line);background:#0d1c2b;color:white;border-radius:12px;padding:.9rem 1.15rem;font-weight:800;cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-1px);border-color:rgba(255,122,22,.65)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.btn.primary{border-color:transparent;background:linear-gradient(180deg,#ff8d2e,#df5d08);box-shadow:0 12px 28px rgba(255,122,22,.22)}.btn.ghost{background:rgba(255,255,255,.035)}.btn.slim{padding:.68rem .82rem;font-size:.82rem}.mini-stats{display:flex;gap:20px;flex-wrap:wrap;margin-top:28px;color:#d6e0e6}.mini-stats div{display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 5px rgba(101,211,154,.09)}
+.hero-card{background:linear-gradient(180deg,rgba(17,40,59,.94),rgba(10,25,39,.94));border:1px solid rgba(255,255,255,.11);border-radius:30px;padding:26px;box-shadow:var(--shadow)}.mock-route{position:relative;min-height:340px;border-radius:22px;background:radial-gradient(circle at 30% 30%,#1d4864 0,#112b3d 30%,#0c1b28 67%);overflow:hidden;border:1px solid rgba(255,255,255,.09)}.route-line{position:absolute;left:18%;top:58%;width:68%;height:2px;background:linear-gradient(90deg,var(--orange),#ffd0a7);transform:rotate(-16deg);transform-origin:left}.pin{position:absolute;width:18px;height:18px;border-radius:50% 50% 50% 0;background:var(--orange);transform:rotate(-45deg);box-shadow:0 6px 15px rgba(255,122,22,.35)}.pin:after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;left:6px;top:6px}.pin.one{left:18%;top:56%}.pin.two{right:18%;top:37%}.floating{position:absolute;background:rgba(6,17,28,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.11);border-radius:14px;padding:10px 12px;font-size:.84rem}.f1{left:8%;top:12%}.f2{right:7%;bottom:10%}.float-title{font-weight:800}.price{color:var(--orange2);font-weight:900}
+.section{padding:72px 0}.section-head{display:flex;justify-content:space-between;gap:25px;align-items:end;margin-bottom:28px}.section h2{font-size:clamp(2rem,4vw,3.4rem);line-height:1.04;margin:.3rem 0}.section-head p{max-width:590px;color:var(--muted)}.planner-wrap{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}.progress-card,.question-card,.results-card{background:linear-gradient(180deg,rgba(14,31,47,.95),rgba(9,23,35,.95));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.progress-card{padding:22px;position:sticky;top:96px}.progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.progress-track{height:7px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden}.progress-bar{height:100%;width:10%;background:linear-gradient(90deg,var(--orange),var(--orange2));transition:.25s}.steps{margin-top:18px;display:grid;gap:8px}.step-dot{display:flex;gap:10px;align-items:center;color:#91a1ae;font-size:.9rem}.step-dot i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.06);font-style:normal;font-size:.75rem}.step-dot.active{color:white}.step-dot.active i,.step-dot.done i{background:var(--soft);color:var(--orange2);border:1px solid rgba(255,122,22,.3)}
+.question-card{padding:clamp(22px,4vw,42px);min-height:510px;display:flex;flex-direction:column}.q-number{color:var(--orange2);font-weight:900;font-size:.85rem;letter-spacing:.08em}.question-card h3{font-size:clamp(1.65rem,3vw,2.5rem);line-height:1.08;margin:.6rem 0 .7rem}.question-card>p{color:var(--muted);margin-top:0}.fields{display:grid;gap:14px;margin:22px 0}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.field label{display:block;font-size:.82rem;color:#b8c3cc;margin:0 0 7px 2px}.control{width:100%;border:1px solid rgba(255,255,255,.12);background:#071521;color:white;border-radius:12px;padding:.9rem 1rem;outline:none}.control:focus{border-color:rgba(255,122,22,.7);box-shadow:0 0 0 3px rgba(255,122,22,.09)}.control::placeholder{color:#6e7e8a}.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:20px}.choice{border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:15px;background:#091827;color:white;text-align:left;cursor:pointer;transition:.18s;min-height:74px}.choice strong{display:block}.choice small{color:#8fa0ac}.choice.selected{border-color:var(--orange);background:rgba(255,122,22,.1);box-shadow:inset 0 0 0 1px rgba(255,122,22,.2)}.q-actions{display:flex;justify-content:space-between;gap:12px;margin-top:auto;padding-top:26px}.error{color:#ffb1a3;font-size:.9rem;min-height:22px;margin-top:8px}
+.results-card{padding:clamp(22px,4vw,38px)}.result-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}.sum{padding:13px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025)}.sum small{display:block;color:var(--muted)}.sum strong{display:block;margin-top:3px}.results-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px}.filterbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.filterbar select{border:1px solid var(--line);background:#071521;color:white;border-radius:10px;padding:.62rem .75rem}.destinations{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.destination{border:1px solid var(--line);border-radius:18px;padding:20px;background:linear-gradient(180deg,#102537,#0b1b29);position:relative;overflow:hidden}.destination:before{content:"";position:absolute;width:120px;height:120px;border-radius:50%;right:-45px;top:-45px;background:rgba(255,122,22,.09)}.destination .rank{font-size:.75rem;color:var(--orange2);font-weight:900}.destination h4{font-size:1.45rem;margin:.25rem 0 .15rem}.region{font-size:.78rem;color:#93a6b5}.matchline{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:12px 0}.matchbar{flex:1;height:7px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden}.matchbar i{display:block;height:100%;background:linear-gradient(90deg,var(--orange),var(--orange2))}.why{font-size:.88rem;color:#c7d1d9;min-height:44px}.tagrow{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tag{font-size:.72rem;border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:4px 7px;color:#cbd4db}.cost-head{display:flex;justify-content:space-between;gap:10px;align-items:end;margin-top:15px}.cost{font-size:1.18rem;font-weight:900}.cost span{font-size:.73rem;color:var(--muted);font-weight:500}.budget-ok{color:var(--good)}.budget-near{color:var(--warn)}.budget-over{color:var(--bad)}.breakdown{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:12px 0}.break{padding:9px;border-radius:10px;background:rgba(255,255,255,.035);font-size:.78rem}.break span{display:block;color:#8fa0ac}.break b{font-size:.9rem}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.pro-box{margin-top:18px;border:1px solid rgba(255,122,22,.3);border-radius:16px;padding:18px;background:linear-gradient(90deg,rgba(255,122,22,.09),rgba(255,122,22,.02));display:flex;justify-content:space-between;gap:18px;align-items:center}.pro-box p{margin:.25rem 0 0;color:#bdc8d1}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.feature{padding:24px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025)}.feature b{display:block;font-size:1.1rem;margin:10px 0 7px}.icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--orange2);font-weight:900}.coverage{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.coverage span{padding:7px 10px;border:1px solid var(--line);border-radius:999px;font-size:.78rem;color:#bac7d0;background:rgba(255,255,255,.025)}.footer{padding:38px 0 48px;border-top:1px solid rgba(255,255,255,.08);color:#8fa0ac}.footer-row{display:flex;justify-content:space-between;gap:20px;align-items:center}
+@media(max-width:900px){.navlinks{display:none}.hero{padding-top:70px}.hero-grid,.planner-wrap{grid-template-columns:1fr}.hero-card{order:-1}.progress-card{position:relative;top:auto}.steps{grid-template-columns:repeat(5,1fr)}.step-dot span{display:none}.destinations{grid-template-columns:1fr}.features{grid-template-columns:1fr}.result-summary{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.nav-cta{display:none}.hero{padding-top:48px}.hero-card{padding:14px}.mock-route{min-height:260px}.grid2,.choices{grid-template-columns:1fr}.section{padding:54px 0}.section-head,.results-toolbar{display:block}.question-card{min-height:540px;padding:20px}.pro-box,.footer-row{display:block}.pro-box .btn{margin-top:14px;width:100%}.steps{grid-template-columns:repeat(10,1fr);gap:4px}.step-dot{gap:0}.step-dot i{width:22px;height:22px;font-size:.66rem}.result-summary{grid-template-columns:1fr 1fr}.filterbar{margin-top:12px}.breakdown{grid-template-columns:1fr 1fr}}
+:focus-visible{outline:3px solid var(--orange2);outline-offset:3px}.planner-wrap>*{min-width:0}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+.px{margin:14px 0 12px;font-weight:900;color:var(--orange2);font-size:1.35rem}.px small{display:block;color:var(--muted);font-weight:400;font-size:.8rem;line-height:1.4}
+.destination .btn{margin-top:4px}.kidrow{display:flex;gap:8px;margin:8px 0}.kidrow select{flex:1}.pad{margin-top:14px}</style>
 </head>
 <body>
-<main>
-<h1>HORIZON</h1>
-<div class="bar"><i id="bar"></i></div>
-<div class="muted" id="cnt"></div>
-<div id="app"></div>
+<header class="header"><div class="shell nav"><a class="brand" href="#top" aria-label="Horizon αρχική"><span class="mark" aria-hidden="true"></span>HORIZON</a><nav class="navlinks" aria-label="Κύρια πλοήγηση"><a href="#planner">Planner</a><a href="#how">Πώς λειτουργεί</a></nav><a class="nav-cta" href="#planner">Σχεδίασε ταξίδι</a></div></header>
+<main id="top">
+<section class="hero"><div class="shell hero-grid"><div><div class="eyebrow">Travel smarter, not harder</div><h1>Το ταξίδι σου.<span>Χωρίς το χάος.</span></h1><p>Δώσε budget, χρόνο και προτιμήσεις. Το HORIZON συγκρίνει πλέον μια παγκόσμια βάση προορισμών και βρίσκει τις επιλογές που ταιριάζουν πραγματικά σε εσένα.</p><div class="hero-actions"><a class="btn primary" href="#planner">Ξεκίνα δωρεάν</a><a class="btn ghost" href="#how">Δες πώς λειτουργεί</a></div><div class="mini-stats"><div><span class="dot"></span><strong id="destCount">204</strong> προορισμοί</div><div><span class="dot"></span><strong id="regionCount">0</strong> χώρες</div><div><span class="dot"></span>5 ερωτήσεις</div></div></div><div class="hero-card" aria-hidden="true"><div class="mock-route"><div class="route-line"></div><div class="pin one"></div><div class="pin two"></div><div class="floating f1"><div class="float-title">Αθήνα → Horizon</div><div class="muted">Worldwide matching</div></div><div class="floating f2"><div class="float-title">Destination pool</div><div class="price" id="mockCount">204</div></div></div></div></div></section>
+<section class="section" id="planner"><div class="shell"><div class="section-head"><div><div class="eyebrow">Horizon Planner</div><h2>Πες μας τι ταξίδι θέλεις.</h2></div><p>Η πρόοδος αποθηκεύεται αυτόματα σε αυτή τη συσκευή. Οι τιμές πτήσεων είναι πραγματικές αναζητήσεις. Το τελικό πληρωτέο ποσό και οι όροι επιβεβαιώνονται στον πωλητή.</p></div><div class="planner-wrap" id="plannerWrap"><aside class="progress-card"><div class="progress-top"><strong>Πρόοδος</strong><span id="progressText">1/10</span></div><div class="progress-track"><div class="progress-bar" id="progressBar"></div></div><div class="steps" id="stepList"></div><p id="storageNotice" class="tiny" role="status" hidden>Η αποθήκευση στη συσκευή δεν είναι διαθέσιμη. Μπορείς να συνεχίσεις, αλλά η πρόοδος θα χαθεί όταν κλείσεις τη σελίδα.</p><button class="btn ghost" id="resetBtn" style="width:100%;margin-top:18px">Καθαρισμός</button></aside><section class="question-card" id="questionCard" aria-live="polite"></section><section class="results-card hidden" id="resultsCard" aria-live="polite"></section></div></div></section>
+<section class="section" id="how"><div class="shell"><div class="section-head"><div><div class="eyebrow">3 απλά βήματα</div><h2>Από την ιδέα στο ταξίδι.</h2></div><p>Το HORIZON συγκρίνει budget, ημερομηνίες, στιλ, μετακίνηση και ενδιαφέροντα σε όλη τη βάση και επιστρέφει τα καλύτερα matches.</p></div><div class="features"><article class="feature"><div class="icon">01</div><b>Απαντάς</b><span class="muted">Budget, ημερομηνίες, άτομα, στιλ και ειδικές απαιτήσεις.</span></article><article class="feature"><div class="icon">02</div><b>Συγκρίνουμε</b><span class="muted">Φιλτράρουμε 204 προορισμούς σε Ελλάδα και εξωτερικό.</span></article><article class="feature"><div class="icon">03</div><b>Επιλέγεις</b><span class="muted">Βλέπεις πραγματικές τιμές πτήσεων και κλείνεις στον πωλητή.</span></article></div></div></section>
 </main>
+<footer class="footer"><div class="shell footer-row"><div class="brand"><span class="mark" aria-hidden="true"></span>HORIZON</div><div class="tiny">Δοκιμαστική έκδοση · © 2026 HORIZON · <a style="color:#ffb574" href="../privacy.html">Απόρρητο</a> · <a style="color:#ffb574" href="../terms.html">Όροι χρήσης</a></div></div></footer>
+
 <script src="destinations.js"></script>
 <script>
-const T={c:'πόλη',i:'νησί',n:'φύση',m:'μικτός'};
-const B=['Δεν έχει σημασία','Οικονομικός','Κανονικός','Ακριβός'];
-const D=HZ_DEST.map(l=>{const[a,b,c,d,e]=l.split('|');return{name:a,country:b,type:c,bud:+d,air:e||''}});
-const pad=n=>String(n).padStart(2,'0');
-const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const today=fmt(new Date());
-const add=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return fmt(d)};
 const API='https://horizon-live-api.gnchristou.workers.dev';
 const FLY=new Set(['Αθήνα','Θεσσαλονίκη','Ρόδος','Κέρκυρα','Σαντορίνη','Μύκονος','Νάξος','Πάρος','Μήλος','Σύρος','Χίος','Λέσβος','Σάμος','Κως','Κάρπαθος','Σκιάθος','Κρήτη','Ηράκλειο','Χανιά','Καλαμάτα','Ιωάννινα','Καβάλα','Ζάκυνθος','Κεφαλονιά','Λήμνος','Ικαρία','Πάργα','Χαλκιδική']);
-const S={px:{},list:[],sig:'',step:1,origin:'Αθήνα',date:'',dur:3,adults:2,kids:[],bud:0,scope:'all',types:[],shown:20,err:''};
-const app=document.getElementById('app');
-const btn=(a,v,t,on)=>`<button type="button" data-a="${a}" data-v="${v}" class="${on?'on':''}" aria-pressed="${!!on}">${t}</button>`;
-
-const canFly=d=>d.country!=='Ελλάδα'||FLY.has(d.name);
-const pax=()=>{let a=S.adults,c=0,i=0;S.kids.forEach(k=>{if(k<2)i++;else if(k<12)c++;else a++});return{a,c,i}};
+const T={c:'πόλη',i:'νησί',n:'φύση',m:'μικτός'},B=['Δεν έχει σημασία','Οικονομικός','Κανονικός','Ακριβός'];
+const NAMES=['Ταξιδιώτες','Ημερομηνία','Διάρκεια','Budget','Στυλ'];
+const D=HZ_DEST.map(l=>{const[a,b,c,d,e]=l.split('|');return{name:a,country:b,type:c,bud:+d,air:e||''}});
+const pad=n=>String(n).padStart(2,'0'),fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=fmt(new Date());
+const add=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return fmt(d)};
+const $=id=>document.getElementById(id);
+const state={origin:'Αθήνα',adults:2,kids:[],dates:{from:'',flex:0},duration:3,bud:0,scope:'all',types:[],sort:'match'};
+let current=0,shown=20,err='',px={},list=[],sig='';
+const hits=[];
+const pax=()=>{let a=state.adults,c=0,i=0;state.kids.forEach(k=>{if(k<2)i++;else if(k<12)c++;else a++});return{a,c,i}};
 const badPax=()=>{const x=pax();return x.i>x.a||x.c>8||x.a+x.c+x.i>9};
+const canFly=d=>d.country!=='Ελλάδα'||FLY.has(d.name);
+const ch=(a,v,t,on)=>`<button type="button" class="choice${on?' selected':''}" data-a="${a}" data-v="${v}"><strong>${t}</strong></button>`;
+const sm=(a,v,t)=>`<button type="button" class="btn slim ghost" data-a="${a}" data-v="${v}">${t}</button>`;
+function sync(){
+ const g=id=>$(id);
+ if(g('origin'))state.origin=g('origin').value.trim()||'Αθήνα';
+ if(g('adults'))state.adults=+g('adults').value;
+ document.querySelectorAll('.kid').forEach(s=>{state.kids[+s.dataset.i]=+s.value});
+ if(g('dateFrom'))state.dates.from=g('dateFrom').value;
+ if(g('dateFlex'))state.dates.flex=+g('dateFlex').value;
+ if(g('value')&&g('value').value)state.duration=+g('value').value;
+}
+const STEPS=[
+()=>['Ποιοι ταξιδεύουν;','Από πού φεύγετε και ποιοι είστε.',`<div class="fields grid2"><div class="field"><label for="origin">Πόλη αναχώρησης</label><input class="control" id="origin" value="${state.origin}"></div><div class="field"><label for="adults">Ενήλικες</label><select class="control" id="adults">${[1,2,3,4,5,6,7,8,9].map(n=>`<option ${n===state.adults?'selected':''}>${n}</option>`).join('')}</select></div></div>
+<div class="field"><label>Παιδιά (διάλεξε την ηλικία τους)</label>${state.kids.map((k,i)=>`<div class="kidrow"><select class="control kid" data-i="${i}">${[1,...Array.from({length:16},(_,j)=>j+2)].map(a=>`<option value="${a}" ${a===k?'selected':''}>${a===1?'Μωρό (κάτω των 2)':a+' ετών'}</option>`).join('')}</select>${sm('rmk',i,'Αφαίρεση')}</div>`).join('')}${sm('addk','','+ Προσθήκη παιδιού')}</div>
+<p class="tiny muted pad">Για τα εισιτήρια: κάτω των 2 ετών είναι μωρό αγκαλιάς, 2 έως 11 παιδί, από 12 και πάνω μετράει ως ενήλικας.</p>`],
+()=>['Πότε θέλεις να φύγεις;','Διάλεξε την ιδανική ημερομηνία αναχώρησης.',`<div class="fields grid2"><div class="field"><label for="dateFrom">Ημερομηνία αναχώρησης</label><input class="control" id="dateFrom" type="date" min="${today}" value="${state.dates.from}"></div><div class="field"><label for="dateFlex">Ευελιξία</label><select class="control" id="dateFlex">${[0,1,2,3].map(n=>`<option value="${n}" ${n===state.dates.flex?'selected':''}>${n?'±'+n+' ημέρες':'Ακριβής'}</option>`).join('')}</select></div></div>`],
+()=>['Πόσες ημέρες θα λείψεις;','Από μονοήμερη έως 14 ημέρες.',`<div class="fields"><div class="field"><label for="value">Διάρκεια (ημέρες)</label><input class="control" id="value" type="number" min="1" max="14" value="${state.duration}"></div></div>`],
+()=>['Τι budget έχεις;','Μόνο μια πρώτη ένδειξη για να βάλουμε τους προορισμούς σε σειρά.',`<div class="choices">${[1,2,3,0].map(n=>ch('bud',n,B[n],state.bud===n)).join('')}</div>`],
+()=>['Τι ταξίδι θέλεις;','Διάλεξε περιοχή και είδος.',`<div class="choices">${[['all','Ελλάδα και εξωτερικό'],['gr','Μόνο Ελλάδα'],['ab','Μόνο εξωτερικό']].map(([v,t])=>ch('scope',v,t,state.scope===v)).join('')}</div><div class="choices">${Object.keys(T).map(k=>ch('type',k,T[k][0].toUpperCase()+T[k].slice(1),state.types.includes(k))).join('')}</div>`]
+];
+function render(){
+ $('progressText').textContent=(current+1)+'/5';$('progressBar').style.width=(current+1)*20+'%';
+ $('stepList').innerHTML=NAMES.map((n,i)=>`<div class="step-dot${i===current?' active':''}${i<current?' done':''}"><i>${i+1}</i>${n}</div>`).join('');
+ const s=STEPS[current]();
+ $('questionCard').innerHTML=`<div class="q-number">ΕΡΩΤΗΣΗ ${current+1} ΑΠΟ 5</div><h3>${s[0]}</h3><p>${s[1]}</p>${s[2]}<div class="error" id="error" role="alert">${err}</div><div class="q-actions">${current?'<button type="button" class="btn ghost" data-a="back">Πίσω</button>':'<span></span>'}<button type="button" class="btn primary" id="nextBtn" data-a="next">${current===4?'Δες προορισμούς':'Συνέχεια'}</button></div>`;
+ err='';
+}
+function show(r){$('questionCard').classList.toggle('hidden',r);document.querySelector('.progress-card').classList.toggle('hidden',r);$('resultsCard').classList.toggle('hidden',!r);$('plannerWrap').style.display=r?'block':'';}
 function priceBox(d){
- if(!canFly(d))return `<div class="px" data-p="${d.name}"><small>Χωρίς πτήση. Η μετακίνηση έρχεται στο επόμενο βήμα.</small></div>`;
- if(badPax())return `<div class="px" data-p="${d.name}"><small>Τα μωρά δεν μπορούν να είναι περισσότερα από τους ενήλικες (και έως 9 άτομα).</small></div>`;
- const p=S.px[d.name];let h;
- if(p==='load')h='<small>Ψάχνω τιμή…</small>';
- else if(p&&p.price)h=`${Math.round(p.price)} €<small>${p.stops?p.stops+' στάση/εις':'απευθείας'}, ${p.air}</small>`;
- else if(p==='none')h='<small>Δεν βρέθηκε τιμή</small>';
- else if(p==='wait')h='<small>Πολλές αναζητήσεις. Περίμενε λίγο.</small>'+btn('price',d.name,'Ξαναδοκίμασε');
- else h=btn('price',d.name,'Βρες τιμή');
- return `<div class="px" data-p="${d.name}">${h}</div>`;
+ const w=h=>`<div class="px" data-p="${d.name}">${h}</div>`;
+ if(!canFly(d))return w('<small>Χωρίς πτήση. Η μετακίνηση έρχεται στο επόμενο βήμα.</small>');
+ if(badPax())return w('<small>Τα μωρά δεν μπορούν να είναι περισσότερα από τους ενήλικες (και έως 9 άτομα).</small>');
+ const p=px[d.name];
+ if(p==='load')return w('<small>Ψάχνω τιμή…</small>');
+ if(p&&p.price)return w(`${Math.round(p.price)} €<small>${p.stops?p.stops+' στάση/εις':'απευθείας'}${p.air?', '+p.air:''}</small>`);
+ if(p==='none')return w('<small>Δεν βρέθηκε τιμή</small>');
+ if(p==='wait')return w('<small>Πολλές αναζητήσεις. Περίμενε λίγο.</small>'+sm('price',d.name,'Ξαναδοκίμασε'));
+ return w(sm('price',d.name,'Βρες τιμή'));
 }
 function paint(name){const d=D.find(x=>x.name===name);document.querySelectorAll('[data-p]').forEach(el=>{if(el.dataset.p===name)el.outerHTML=priceBox(d)})}
-const hits=[];
 async function fetchPrice(d){
  const now=Date.now();while(hits.length&&now-hits[0]>60000)hits.shift();
- if(hits.length>=10){S.px[d.name]='wait';paint(d.name);return}
- hits.push(now);S.px[d.name]='load';paint(d.name);
+ if(hits.length>=10){px[d.name]='wait';paint(d.name);return}
+ hits.push(now);px[d.name]='load';paint(d.name);
  const x=pax();
  try{
-  const r=await fetch(API+'/flights',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:S.origin,destination:d.air||d.name,outboundDate:S.date,returnDate:add(S.date,S.dur-1),adults:x.a,children:x.c,infants:x.i})});
+  const r=await fetch(API+'/flights',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:state.origin,destination:d.air||d.name,outboundDate:state.dates.from,returnDate:add(state.dates.from,state.duration-1),adults:x.a,children:x.c,infants:x.i})});
   const j=await r.json();const f=j&&j.ok&&j.results&&j.results[0];
-  S.px[d.name]=f&&f.price?{price:f.price,stops:f.stops,air:(f.airlines||[]).join(', ')}:'none';
- }catch(e){S.px[d.name]='none'}
+  px[d.name]=f&&f.price?{price:f.price,stops:f.stops,air:(f.airlines||[]).join(', ')}:'none';
+ }catch(e){px[d.name]='none'}
  paint(d.name);
 }
-function autoPrices(){if(S.step!==5||badPax())return;S.list.filter(canFly).slice(0,6).forEach(d=>{if(!S.px[d.name])fetchPrice(d)})}
-const steps={
-1:()=>`<h2>Από πού φεύγεις και πότε;</h2>
-<label for="o">Πόλη αναχώρησης</label><input id="o" value="${S.origin}">
-<label for="d">Ημερομηνία αναχώρησης</label><input id="d" type="date" min="${today}" value="${S.date}">
-<label>Πόσες ημέρες θα λείψεις;</label><div class="row">${[1,2,3,4,5,7,10,14].map(n=>btn('dur',n,n,S.dur===n)).join('')}</div>`,
-2:()=>`<h2>Ποιοι ταξιδεύουν;</h2>
-<label for="ad">Ενήλικες</label><select id="ad">${[1,2,3,4,5,6,7,8,9].map(n=>`<option ${n===S.adults?'selected':''}>${n}</option>`).join('')}</select>
-<label>Παιδιά (διάλεξε την ηλικία τους)</label>
-${S.kids.map((k,i)=>`<div class="row" style="margin:6px 0"><select class="kid" data-i="${i}">${[1,...Array.from({length:16},(_,j)=>j+2)].map(a=>`<option value="${a}" ${a===k?'selected':''}>${a===1?'Μωρό (κάτω των 2)':a+' ετών'}</option>`).join('')}</select>${btn('rmk',i,'Αφαίρεση')}</div>`).join('')}
-${btn('addk','','+ Προσθήκη παιδιού')}
-<p class="note">Για τα εισιτήρια: κάτω των 2 ετών είναι μωρό αγκαλιάς, 2 έως 11 παιδί, από 12 και πάνω μετράει ως ενήλικας.</p>`,
-3:()=>`<h2>Τι budget έχεις;</h2><div class="row">${[1,2,3,0].map(n=>btn('bud',n,B[n],S.bud===n)).join('')}</div>
-<p class="note">Είναι μόνο μια πρώτη ένδειξη για να βάλουμε τους προορισμούς σε σειρά. Δεν είναι τιμή.</p>`,
-4:()=>`<h2>Τι ταξίδι θέλεις;</h2>
-<label>Πού</label><div class="row">${[['all','Ελλάδα και εξωτερικό'],['gr','Μόνο Ελλάδα'],['ab','Μόνο εξωτερικό']].map(([v,t])=>btn('scope',v,t,S.scope===v)).join('')}</div>
-<label>Είδος (διάλεξε όσα θέλεις)</label><div class="row">${Object.keys(T).map(k=>btn('type',k,T[k][0].toUpperCase()+T[k].slice(1),S.types.includes(k))).join('')}</div>`,
-5:()=>{
- const L=D.filter(d=>(S.scope==='all'||(S.scope==='gr')===(d.country==='Ελλάδα'))&&(!S.types.length||S.types.includes(d.type))&&(!S.bud||Math.abs(d.bud-S.bud)<=1))
-  .sort((a,b)=>(S.bud?Math.abs(a.bud-S.bud)-Math.abs(b.bud-S.bud):0)||a.name.localeCompare(b.name,'el'));
- const sig=[S.origin,S.date,S.dur,S.adults,S.kids.join()].join('|');if(S.sig!==sig){S.sig=sig;S.px={}}S.list=L;
- const inf=S.kids.filter(k=>k===1).length,ch=S.kids.length-inf;
- const who=S.adults+' ενήλικες'+(ch?', '+ch+' παιδιά':'')+(inf?', '+inf+' μωρό':'');
- return `<h2>${L.length} προορισμοί για σένα</h2>
- <div class="muted">${S.origin}, ${S.date}, ${S.dur} ημέρες, ${who}</div>
- <p class="note">Οι τιμές είναι πραγματικές αναζητήσεις πτήσης. Για τους πρώτους εμφανίζονται μόνες τους, για τους άλλους πάτα «Βρες τιμή». Το εισιτήριο κλείνεται σε εξωτερική σελίδα.</p>
- ${L.slice(0,S.shown).map(d=>`<div class="card"><div><b>${d.name}</b><div class="tag">${d.country==='Ελλάδα'?'':d.country+', '}${T[d.type]}, ${B[d.bud].toLowerCase()}${d.air?'. Αεροδρόμιο: '+d.air:''}</div></div><div class="r">${priceBox(d)}<a class="btn" target="_blank" rel="noopener" href="${fl(d)}">Κλείσε στο Google Flights</a></div></div>`).join('')}
- ${L.length>S.shown?btn('more','','Δείξε περισσότερους'):''}
+const fl=d=>'https://www.google.com/travel/flights?q='+encodeURIComponent('Flights from '+state.origin+' to '+(d.air||d.name)+' on '+state.dates.from+(state.duration>1?' through '+add(state.dates.from,state.duration-1):''));
+function results(){
+ sync();
+ const L=D.filter(d=>d.name!==state.origin&&(state.scope==='all'||(state.scope==='gr')===(d.country==='Ελλάδα'))&&(!state.types.length||state.types.includes(d.type))&&(!state.bud||Math.abs(d.bud-state.bud)<=1))
+  ; 
+ const k=[state.origin,state.dates.from,state.duration,state.adults,state.kids.join()].join('|');if(sig!==k){sig=k;px={}}
+ const pr=d=>px[d.name]&&px[d.name].price?px[d.name].price:Infinity;
+ L.sort((a,b)=>(state.sort==='flight'&&pr(a)!==pr(b)?(pr(a)<pr(b)?-1:1):0)||(state.bud?Math.abs(a.bud-state.bud)-Math.abs(b.bud-state.bud):0)||a.name.localeCompare(b.name,'el'));
+ list=L;
+ const x=pax(),who=state.adults+' ενήλικες'+(state.kids.length?', '+state.kids.length+' παιδιά':'');
+ $('resultsCard').innerHTML=`<div class="eyebrow">Αποτελέσματα</div><h3 style="font-size:clamp(1.7rem,3vw,2.5rem);margin:.4rem 0">${L.length} προορισμοί για σένα</h3>
+ <div class="result-summary"><div class="sum"><small>Αφετηρία</small><strong>${state.origin}</strong></div><div class="sum"><small>Αναχώρηση</small><strong>${state.dates.from}</strong></div><div class="sum"><small>Διάρκεια</small><strong>${state.duration} ημέρες</strong></div><div class="sum"><small>Ταξιδιώτες</small><strong>${who}</strong></div></div>
+ <p class="muted tiny">Πάτα «Βρες τιμή» στον προορισμό που σε ενδιαφέρει. Η τιμή είναι πραγματική αναζήτηση πτήσης. Το εισιτήριο κλείνεται σε εξωτερική σελίδα.</p>
+ <div class="filterbar" style="margin:14px 0"><label class="tiny muted" for="sortSel">Ταξινόμηση</label><select class="control" id="sortSel" style="width:auto"><option value="match" ${state.sort==='match'?'selected':''}>Προτεινόμενη σειρά</option><option value="flight" ${state.sort==='flight'?'selected':''}>Φθηνότερη πτήση (όσες έχουν τιμή)</option><option disabled>Φθηνότερο σύνολο (έρχεται με τα ξενοδοχεία)</option></select>${state.sort==='flight'?sm('resort','','Ανανέωση σειράς'):''}</div>
+ <div class="destinations">${L.slice(0,shown).map((d,i)=>`<article class="destination"><div class="rank">#${i+1}</div><h4>${d.name}</h4><div class="region">${d.country==='Ελλάδα'?'Ελλάδα':d.country}, ${T[d.type]}, ${B[d.bud].toLowerCase()}${d.air?'. Αεροδρόμιο: '+d.air:''}</div>${priceBox(d)}<a class="btn slim" target="_blank" rel="noopener" href="${fl(d)}">Κλείσε στο Google Flights</a></article>`).join('')}</div>
  ${L.length?'':'<p>Δεν βρέθηκε κανείς. Γύρνα πίσω και χαλάρωσε το budget ή το είδος.</p>'}
- <div class="nav">${btn('back','','Πίσω')}${btn('restart','','Από την αρχή')}</div>`;}
-};
-function fl(d){const to=d.air||d.name,r=add(S.date,S.dur-1);
- return 'https://www.google.com/travel/flights?q='+encodeURIComponent('Flights from '+S.origin+' to '+to+' on '+S.date+(S.dur>1?' through '+r:''));}
-function render(){
- document.getElementById('bar').style.width=S.step*20+'%';
- document.getElementById('cnt').textContent='Βήμα '+S.step+' από 5';
- app.innerHTML=steps[S.step]()+(S.step<5?`<div class="err" role="alert">${S.err}</div><div class="nav">${S.step>1?btn('back','','Πίσω'):'<span></span>'}<button type="button" class="go" data-a="next">Συνέχεια</button></div>`:'');
- S.err='';
- autoPrices();
+ <div class="q-actions">${L.length>shown?sm('more','','Δείξε περισσότερους'):'<span></span>'}<span>${sm('edit','','Αλλαγή απαντήσεων')} ${sm('restart','','Από την αρχή')}</span></div>`;
+ show(true);
 }
 const act={
- dur:v=>{S.dur=+v},bud:v=>{S.bud=+v},scope:v=>{S.scope=v;S.shown=20},more:()=>{S.shown+=20},
- type:v=>{S.types=S.types.includes(v)?S.types.filter(x=>x!==v):[...S.types,v];S.shown=20},
- price:v=>{fetchPrice(D.find(x=>x.name===v));return 'skip'},
- addk:()=>{S.kids.push(5)},rmk:v=>{S.kids.splice(+v,1)},
- back:()=>{S.step--},restart:()=>{S.step=1;S.shown=20},
+ bud:v=>{state.bud=+v},scope:v=>{state.scope=v},type:v=>{state.types=state.types.includes(v)?state.types.filter(t=>t!==v):[...state.types,v]},
+ addk:()=>{state.kids.push(5)},rmk:v=>{state.kids.splice(+v,1)},back:()=>{current--},
+ price:v=>{fetchPrice(D.find(d=>d.name===v));return 1},
+ more:()=>{shown+=20;results();return 1},
+ resort:()=>{results();return 1},
+ edit:()=>{show(false);current=4;},
+ restart:()=>{show(false);current=0;shown=20;state.kids=[];state.dates.from='';state.bud=0;state.types=[];state.scope='all';state.sort='match'},
  next:()=>{
-  if(S.step===1){S.origin=(document.getElementById('o').value||'').trim()||'Αθήνα';S.date=document.getElementById('d').value;
-   if(!S.date||S.date<today){S.err='Διάλεξε ημερομηνία αναχώρησης από σήμερα και μετά.';return}}
-  if(S.step===2){S.adults=+document.getElementById('ad').value;
-   document.querySelectorAll('.kid').forEach(s=>{S.kids[+s.dataset.i]=+s.value})}
-  S.step++;S.shown=20}
+  if(current===1&&(!state.dates.from||state.dates.from<today)){err='Διάλεξε ημερομηνία αναχώρησης από σήμερα και μετά.';return}
+  if(current===4){results();return 1}
+  current++}
 };
-app.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;
- if(S.step===1&&t.dataset.a!=='next'){S.origin=document.getElementById('o').value||S.origin;S.date=document.getElementById('d').value||S.date}
- if(S.step===2&&t.dataset.a!=='next'){S.adults=+document.getElementById('ad').value;document.querySelectorAll('.kid').forEach(s=>{S.kids[+s.dataset.i]=+s.value})}
- const r=act[t.dataset.a](t.dataset.v);if(r!=='skip')render()});
+document.addEventListener('change',e=>{if(e.target.id==='sortSel'){state.sort=e.target.value;results()}});document.addEventListener('change',sync);document.addEventListener('input',sync);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;sync();if(act[t.dataset.a](t.dataset.v)!==1)render()});
+$('resetBtn').onclick=()=>act.restart()||render();
+$('destCount').textContent=D.length;$('mockCount').textContent=D.length;$('regionCount').textContent=new Set(D.map(d=>d.country)).size;
 render();
+
 </script>
+<script src="calendar-duration.js"></script>
 </body>
 </html>
