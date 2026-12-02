@@ -101,7 +101,7 @@ window.HORIZON_LIVE_CONFIG={
     loadScript('itinerary-pdf-fix.js?v=20261128-audit2','data-horizon-itinerary-pdf-fix');
     loadScript('itinerary-feasibility.js?v=20261127-2','data-horizon-itinerary-feasibility');
     loadScript('email-delivery-v2.js?v=20261130-rooms-email3','data-horizon-email-v2');
-    loadScript('trip-review-core.js?v=20261202-review1','data-horizon-trip-review-core',()=>loadScript('trip-review.js?v=20261202-review1','data-horizon-trip-review'));
+    loadScript('trip-review-core.js?v=20261202-review1','data-horizon-trip-review-core',()=>loadScript('road-costs.js?v=20261202-road1','data-horizon-road-costs',()=>loadScript('trip-review.js?v=20261202-road1','data-horizon-trip-review')));
   };
 
   const load=()=>{

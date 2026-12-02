@@ -16,6 +16,10 @@ try{
  for(const [i,value] of ['20','20','10','0'].entries())await box.locator(`[data-family-out="${i}"]`).fill(value);
  await box.locator('[data-family-calculate]').click();assert.match(await box.locator('[data-family-result]').innerText(),/50,00/);
 
+ await box.locator('[data-road-costs] summary').click();
+ await box.locator('[data-road-km]').fill('200');await box.locator('[data-road-consumption]').fill('7');await box.locator('[data-road-price]').fill('2');
+ await box.locator('[data-road-calculate]').click();assert.match(await box.locator('[data-road-result]').innerText(),/Επιβεβαίωσε/);
+ await box.locator('[data-road-confirm]').check();await box.locator('[data-road-calculate]').click();assert.match(await box.locator('[data-road-result]').innerText(),/εκτός του επιβεβαιωμένου/);
  await page.locator('.hz-slot-text').first().fill('Δική μου στάση <script>no execution</script>');
  await box.locator('summary').filter({hasText:'Αναλυτικό κόστος'}).click();
  const cost=box.locator('[data-cost-row]').first();
