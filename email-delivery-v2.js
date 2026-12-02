@@ -23,8 +23,9 @@ async function discoverEmail(){
   await capabilityRequest;
 }
 function status(editor,text,ok=false){
-  const el=editor.querySelector('.hz-edit-status');
-  if(el){el.textContent=text;el.style.color=ok?'#8ae5b5':'#c3d0db';}
+  let el=editor.querySelector('.hz-email-status');
+  if(!el){el=document.createElement('p');el.className='hz-email-status';el.setAttribute('role','status');el.setAttribute('aria-live','polite');(editor.querySelector('.hz-pdf-box')||editor).append(el);}
+  el.textContent=text;el.style.color=ok?'#8ae5b5':'#c3d0db';
 }
 function bytesToBase64(bytes){
   let bin='';const u=new Uint8Array(bytes),step=0x8000;

@@ -58,7 +58,7 @@ try{
   assert.equal(await emailButton.isDisabled(),false,'Account-free sharing remains available');
   await emailButton.click();
   await page.locator('[data-local-email-actions] a[download]').waitFor({timeout:60000});
-  assert.match(await page.locator('.hz-edit-status').textContent(),/Δεν έχει σταλεί email/);
+  assert.match(await page.locator('.hz-email-status').textContent(),/Δεν έχει σταλεί email/);
   assert.equal(emailRequests,0,'Local PDF sharing never calls the email relay');
   assert.match(await page.locator('[data-local-email-actions] a[href^="mailto:"]').getAttribute('href'),/subject=/);
   const challengeLoaded=await page.evaluate(()=>[...document.scripts].some(x=>
@@ -180,6 +180,7 @@ try{
   console.log('RESULT: PASS — editable itinerary, reload, PDF, budget validation and isolation');
 }catch(error){
   console.error('RESULT: FAIL — itinerary/PDF',error?.stack||String(error));
+  console.error('Startup state:',await page.evaluate(()=>({catalogue:Array.isArray(window.HORIZON_DESTINATIONS),pdf:typeof window.HORIZON_PLANNER_V2_PDF?.makePdf,scoring:typeof window.scoreDest,multimodal:window.__HZ_MM_SCORE_PATCH__})).catch(()=>({unavailable:true})));
   mkdirSync('artifacts',{recursive:true});
   await page.screenshot({path:'artifacts/horizon-itinerary-pdf-failure.png',fullPage:true}).catch(()=>{});
   process.exitCode=1;
