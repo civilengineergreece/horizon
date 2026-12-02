@@ -91,6 +91,9 @@ jobs:
           node tests/stage6-provider-outage-browser.mjs
           node tests/audit-wizard-browser.mjs
           node tests/planner-browser.mjs
+          node tests/trip-review-browser.mjs
+          node tests/email-browser.mjs
+          node tests/rooms-browser.mjs
           node tests/itinerary-browser.mjs
           node tests/itinerary-pdf-browser.mjs
           node tests/itinerary-feasibility-browser.mjs
@@ -140,6 +143,9 @@ jobs:
           node tests/stage6-provider-outage-browser.mjs
           node tests/audit-wizard-browser.mjs
           node tests/planner-browser.mjs
+          node tests/trip-review-browser.mjs
+          node tests/email-browser.mjs
+          node tests/rooms-browser.mjs
           node tests/itinerary-browser.mjs
           node tests/itinerary-pdf-browser.mjs
           node tests/itinerary-feasibility-browser.mjs

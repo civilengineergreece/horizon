@@ -154,7 +154,7 @@ function render(force=false){
 }
 
 let saveTimer=null;
-function autoSave(editor){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{const name=editor.dataset.destination;const saved=savePlan(name,collect(editor,name));setStatus(editor,saved?'Οι αλλαγές αποθηκεύτηκαν τοπικά.':'Η αποθήκευση δεν είναι διαθέσιμη. Κατέβασε το PDF για να κρατήσεις τις αλλαγές.',saved);},350);}
+function autoSave(editor){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{const name=editor.dataset.destination;if(storageKey(name)!==editor.dataset.tripKey)return;const saved=savePlan(name,collect(editor,name));setStatus(editor,saved?'Οι αλλαγές αποθηκεύτηκαν τοπικά.':'Η αποθήκευση δεν είναι διαθέσιμη. Κατέβασε το PDF για να κρατήσεις τις αλλαγές.',saved);},350);}
 
 function loadExternal(src,globalName){return new Promise((resolve,reject)=>{if(globalName&&window[globalName])return resolve();const old=document.querySelector(`script[data-hz-src="${src}"]`);if(old){old.addEventListener('load',resolve,{once:true});old.addEventListener('error',reject,{once:true});return;}const s=document.createElement('script');s.src=src;s.async=true;s.dataset.hzSrc=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});}
 async function ensurePdfLib(){await loadExternal(PDF_LIB,'PDFLib');await loadExternal(FONTKIT,'fontkit');if(!window.PDFLib||!window.fontkit)throw new Error('PDF library unavailable');}
@@ -194,6 +194,7 @@ function handleClick(e){
   if(e.target.closest('[data-email-pdf]')){const email=editor.querySelector('[data-email]')?.value?.trim();if(!/^\S+@\S+\.\S+$/.test(email||'')){setStatus(editor,'Γράψε πρώτα ένα έγκυρο email.');return;}(async()=>{try{setStatus(editor,'Προετοιμασία PDF για email…');await emailPdf(editor,email);}catch(err){console.error(err);setStatus(editor,'Η αποστολή email απέτυχε. Μπορείς να κατεβάσεις το PDF άμεσα.');}})();}
 }
 function handleInput(e){const editor=e.target.closest?.(`.${EDITOR_CLASS}`);if(editor)autoSave(editor);}
+window.HORIZON_ITINERARY_PENDING={cancel:()=>clearTimeout(saveTimer)};
 function boot(){ensureStyles();document.addEventListener('click',handleClick,true);document.addEventListener('input',handleInput,true);[0,250,800].forEach(ms=>setTimeout(render,ms));}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
