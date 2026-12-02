@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HORIZON — Σχεδιασμός ταξιδιού</title>
+<style>
+:root{--bg:#06111c;--panel:#0c1c2b;--text:#f6f8fa;--muted:#a9b5c0;--or:#ff7a16;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,"Segoe UI",sans-serif}
+main{max-width:720px;margin:auto;padding:24px 18px 60px}
+h1{font-size:1.6rem;margin:0}h2{font-size:1.25rem;margin:22px 0 10px}
+.muted{color:var(--muted)}
+.bar{height:4px;background:var(--line);border-radius:4px;margin:14px 0 6px}
+.bar i{display:block;height:100%;width:20%;background:var(--or);border-radius:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button,select,input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+button{cursor:pointer}
+button.on{border-color:var(--or);background:rgba(255,122,22,.16)}
+button.go{background:var(--or);border-color:var(--or);color:#1a0c00;font-weight:700}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+label{display:block;margin:14px 0 6px}
+.nav{display:flex;justify-content:space-between;margin-top:26px}
+.err{color:#ff8f80;min-height:1.4em;margin-top:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.card b{font-size:1.05rem}.tag{font-size:.85rem;color:var(--muted)}
+a.btn{color:var(--or);text-decoration:none;border:1px solid var(--or);border-radius:10px;padding:8px 12px;font-weight:600}
+.r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.px{font-weight:700;text-align:right}.px small{display:block;font-weight:400;color:var(--muted);max-width:190px}
+.note{font-size:.88rem;color:var(--muted);border-left:3px solid var(--or);padding-left:12px;margin:14px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>HORIZON</h1>
+<div class="bar"><i id="bar"></i></div>
+<div class="muted" id="cnt"></div>
+<div id="app"></div>
+</main>
+<script src="destinations.js"></script>
+<script>
+const T={c:'πόλη',i:'νησί',n:'φύση',m:'μικτός'};
+const B=['Δεν έχει σημασία','Οικονομικός','Κανονικός','Ακριβός'];
+const D=HZ_DEST.map(l=>{const[a,b,c,d,e]=l.split('|');return{name:a,country:b,type:c,bud:+d,air:e||''}});
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=fmt(new Date());
+const add=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return fmt(d)};
+const API='https://horizon-live-api.gnchristou.workers.dev';
+const FLY=new Set(['Αθήνα','Θεσσαλονίκη','Ρόδος','Κέρκυρα','Σαντορίνη','Μύκονος','Νάξος','Πάρος','Μήλος','Σύρος','Χίος','Λέσβος','Σάμος','Κως','Κάρπαθος','Σκιάθος','Κρήτη','Ηράκλειο','Χανιά','Καλαμάτα','Ιωάννινα','Καβάλα','Ζάκυνθος','Κεφαλονιά','Λήμνος','Ικαρία','Πάργα','Χαλκιδική']);
+const S={px:{},list:[],sig:'',step:1,origin:'Αθήνα',date:'',dur:3,adults:2,kids:[],bud:0,scope:'all',types:[],shown:20,err:''};
+const app=document.getElementById('app');
+const btn=(a,v,t,on)=>`<button type="button" data-a="${a}" data-v="${v}" class="${on?'on':''}" aria-pressed="${!!on}">${t}</button>`;
+
+const canFly=d=>d.country!=='Ελλάδα'||FLY.has(d.name);
+const pax=()=>{let a=S.adults,c=0,i=0;S.kids.forEach(k=>{if(k<2)i++;else if(k<12)c++;else a++});return{a,c,i}};
+const badPax=()=>{const x=pax();return x.i>x.a||x.c>8||x.a+x.c+x.i>9};
+function priceBox(d){
+ if(!canFly(d))return `<div class="px" data-p="${d.name}"><small>Χωρίς πτήση. Η μετακίνηση έρχεται στο επόμενο βήμα.</small></div>`;
+ if(badPax())return `<div class="px" data-p="${d.name}"><small>Τα μωρά δεν μπορούν να είναι περισσότερα από τους ενήλικες (και έως 9 άτομα).</small></div>`;
+ const p=S.px[d.name];let h;
+ if(p==='load')h='<small>Ψάχνω τιμή…</small>';
+ else if(p&&p.price)h=`${Math.round(p.price)} €<small>${p.stops?p.stops+' στάση/εις':'απευθείας'}, ${p.air}</small>`;
+ else if(p==='none')h='<small>Δεν βρέθηκε τιμή</small>';
+ else if(p==='wait')h='<small>Πολλές αναζητήσεις. Περίμενε λίγο.</small>'+btn('price',d.name,'Ξαναδοκίμασε');
+ else h=btn('price',d.name,'Βρες τιμή');
+ return `<div class="px" data-p="${d.name}">${h}</div>`;
+}
+function paint(name){const d=D.find(x=>x.name===name);document.querySelectorAll('[data-p]').forEach(el=>{if(el.dataset.p===name)el.outerHTML=priceBox(d)})}
+const hits=[];
+async function fetchPrice(d){
+ const now=Date.now();while(hits.length&&now-hits[0]>60000)hits.shift();
+ if(hits.length>=10){S.px[d.name]='wait';paint(d.name);return}
+ hits.push(now);S.px[d.name]='load';paint(d.name);
+ const x=pax();
+ try{
+  const r=await fetch(API+'/flights',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({origin:S.origin,destination:d.air||d.name,outboundDate:S.date,returnDate:add(S.date,S.dur-1),adults:x.a,children:x.c,infants:x.i})});
+  const j=await r.json();const f=j&&j.ok&&j.results&&j.results[0];
+  S.px[d.name]=f&&f.price?{price:f.price,stops:f.stops,air:(f.airlines||[]).join(', ')}:'none';
+ }catch(e){S.px[d.name]='none'}
+ paint(d.name);
+}
+function autoPrices(){if(S.step!==5||badPax())return;S.list.filter(canFly).slice(0,6).forEach(d=>{if(!S.px[d.name])fetchPrice(d)})}
+const steps={
+1:()=>`<h2>Από πού φεύγεις και πότε;</h2>
+<label for="o">Πόλη αναχώρησης</label><input id="o" value="${S.origin}">
+<label for="d">Ημερομηνία αναχώρησης</label><input id="d" type="date" min="${today}" value="${S.date}">
+<label>Πόσες ημέρες θα λείψεις;</label><div class="row">${[1,2,3,4,5,7,10,14].map(n=>btn('dur',n,n,S.dur===n)).join('')}</div>`,
+2:()=>`<h2>Ποιοι ταξιδεύουν;</h2>
+<label for="ad">Ενήλικες</label><select id="ad">${[1,2,3,4,5,6,7,8,9].map(n=>`<option ${n===S.adults?'selected':''}>${n}</option>`).join('')}</select>
+<label>Παιδιά (διάλεξε την ηλικία τους)</label>
+${S.kids.map((k,i)=>`<div class="row" style="margin:6px 0"><select class="kid" data-i="${i}">${[1,...Array.from({length:16},(_,j)=>j+2)].map(a=>`<option value="${a}" ${a===k?'selected':''}>${a===1?'Μωρό (κάτω των 2)':a+' ετών'}</option>`).join('')}</select>${btn('rmk',i,'Αφαίρεση')}</div>`).join('')}
+${btn('addk','','+ Προσθήκη παιδιού')}
+<p class="note">Για τα εισιτήρια: κάτω των 2 ετών είναι μωρό αγκαλιάς, 2 έως 11 παιδί, από 12 και πάνω μετράει ως ενήλικας.</p>`,
+3:()=>`<h2>Τι budget έχεις;</h2><div class="row">${[1,2,3,0].map(n=>btn('bud',n,B[n],S.bud===n)).join('')}</div>
+<p class="note">Είναι μόνο μια πρώτη ένδειξη για να βάλουμε τους προορισμούς σε σειρά. Δεν είναι τιμή.</p>`,
+4:()=>`<h2>Τι ταξίδι θέλεις;</h2>
+<label>Πού</label><div class="row">${[['all','Ελλάδα και εξωτερικό'],['gr','Μόνο Ελλάδα'],['ab','Μόνο εξωτερικό']].map(([v,t])=>btn('scope',v,t,S.scope===v)).join('')}</div>
+<label>Είδος (διάλεξε όσα θέλεις)</label><div class="row">${Object.keys(T).map(k=>btn('type',k,T[k][0].toUpperCase()+T[k].slice(1),S.types.includes(k))).join('')}</div>`,
+5:()=>{
+ const L=D.filter(d=>(S.scope==='all'||(S.scope==='gr')===(d.country==='Ελλάδα'))&&(!S.types.length||S.types.includes(d.type))&&(!S.bud||Math.abs(d.bud-S.bud)<=1))
+  .sort((a,b)=>(S.bud?Math.abs(a.bud-S.bud)-Math.abs(b.bud-S.bud):0)||a.name.localeCompare(b.name,'el'));
+ const sig=[S.origin,S.date,S.dur,S.adults,S.kids.join()].join('|');if(S.sig!==sig){S.sig=sig;S.px={}}S.list=L;
+ const inf=S.kids.filter(k=>k===1).length,ch=S.kids.length-inf;
+ const who=S.adults+' ενήλικες'+(ch?', '+ch+' παιδιά':'')+(inf?', '+inf+' μωρό':'');
+ return `<h2>${L.length} προορισμοί για σένα</h2>
+ <div class="muted">${S.origin}, ${S.date}, ${S.dur} ημέρες, ${who}</div>
+ <p class="note">Οι τιμές είναι πραγματικές αναζητήσεις πτήσης. Για τους πρώτους εμφανίζονται μόνες τους, για τους άλλους πάτα «Βρες τιμή». Το εισιτήριο κλείνεται σε εξωτερική σελίδα.</p>
+ ${L.slice(0,S.shown).map(d=>`<div class="card"><div><b>${d.name}</b><div class="tag">${d.country==='Ελλάδα'?'':d.country+', '}${T[d.type]}, ${B[d.bud].toLowerCase()}${d.air?'. Αεροδρόμιο: '+d.air:''}</div></div><div class="r">${priceBox(d)}<a class="btn" target="_blank" rel="noopener" href="${fl(d)}">Κλείσε στο Google Flights</a></div></div>`).join('')}
+ ${L.length>S.shown?btn('more','','Δείξε περισσότερους'):''}
+ ${L.length?'':'<p>Δεν βρέθηκε κανείς. Γύρνα πίσω και χαλάρωσε το budget ή το είδος.</p>'}
+ <div class="nav">${btn('back','','Πίσω')}${btn('restart','','Από την αρχή')}</div>`;}
+};
+function fl(d){const to=d.air||d.name,r=add(S.date,S.dur-1);
+ return 'https://www.google.com/travel/flights?q='+encodeURIComponent('Flights from '+S.origin+' to '+to+' on '+S.date+(S.dur>1?' through '+r:''));}
+function render(){
+ document.getElementById('bar').style.width=S.step*20+'%';
+ document.getElementById('cnt').textContent='Βήμα '+S.step+' από 5';
+ app.innerHTML=steps[S.step]()+(S.step<5?`<div class="err" role="alert">${S.err}</div><div class="nav">${S.step>1?btn('back','','Πίσω'):'<span></span>'}<button type="button" class="go" data-a="next">Συνέχεια</button></div>`:'');
+ S.err='';
+ autoPrices();
+}
+const act={
+ dur:v=>{S.dur=+v},bud:v=>{S.bud=+v},scope:v=>{S.scope=v;S.shown=20},more:()=>{S.shown+=20},
+ type:v=>{S.types=S.types.includes(v)?S.types.filter(x=>x!==v):[...S.types,v];S.shown=20},
+ price:v=>{fetchPrice(D.find(x=>x.name===v));return 'skip'},
+ addk:()=>{S.kids.push(5)},rmk:v=>{S.kids.splice(+v,1)},
+ back:()=>{S.step--},restart:()=>{S.step=1;S.shown=20},
+ next:()=>{
+  if(S.step===1){S.origin=(document.getElementById('o').value||'').trim()||'Αθήνα';S.date=document.getElementById('d').value;
+   if(!S.date||S.date<today){S.err='Διάλεξε ημερομηνία αναχώρησης από σήμερα και μετά.';return}}
+  if(S.step===2){S.adults=+document.getElementById('ad').value;
+   document.querySelectorAll('.kid').forEach(s=>{S.kids[+s.dataset.i]=+s.value})}
+  S.step++;S.shown=20}
+};
+app.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;
+ if(S.step===1&&t.dataset.a!=='next'){S.origin=document.getElementById('o').value||S.origin;S.date=document.getElementById('d').value||S.date}
+ if(S.step===2&&t.dataset.a!=='next'){S.adults=+document.getElementById('ad').value;document.querySelectorAll('.kid').forEach(s=>{S.kids[+s.dataset.i]=+s.value})}
+ const r=act[t.dataset.a](t.dataset.v);if(r!=='skip')render()});
+render();
+</script>
+</body>
+</html>
