@@ -152,7 +152,11 @@ try{
    await bus.waitFor();
    assert.ok((await bus.innerText()).includes('χωρίς live'));
    await bus.click();
-   assert.ok((await page.locator('.hz-surface-results').innerText()).includes('Δεν έχει συνδεθεί πάροχος'));
+   const ktelText=await page.locator('[data-ktel-source]').innerText();
+   assert.ok(ktelText.includes('ΚΤΕΛ Αργολίδας'));
+   assert.ok(ktelText.includes('15,70')&&ktelText.includes('29,00'));
+   assert.ok(ktelText.includes('Οικογενειακό τελικό κόστος: άγνωστο'));
+   assert.equal(await page.locator('[data-ktel-source] a[href="https://ktelbus.gr/arg/ticketweb/#/"]').count(),1);
    assert.equal(counts.ground,0,'KTEL status must not call phantom provider or claim availability');
    console.log('PASS '+width+'px KTEL: no live provider invented or bookings performed');
    const road=await page.evaluate(()=>{
