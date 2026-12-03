@@ -49,6 +49,7 @@ try{
   const page=await browser.newPage({viewport:{width,height:width===390?844:920}});
   try{
    const counts={ferries:0,trains:0,ground:0};
+   let holdTrain=false,releaseTrain,trainArrived;
    await page.route(api+'/**',async route=>{
     const u=new URL(route.request().url());
     if(u.pathname==='/ferries'){
@@ -64,7 +65,7 @@ try{
       outbound:[
        {operator:'Operator <img src=x onerror=alert(1)>',vessel:'Blue Example',
         departure:'2026-12-04T07:30:00+02:00',arrival:'2026-12-04T10:50:00+02:00',
-        durationMinutes:200,price:46,currency:'EUR',bookingUrl:'javascript:alert(1)'},
+        durationMinutes:200,price:46.5,currency:'EUR',bookingUrl:'javascript:alert(1)'},
        {operator:'Legitimate ferry',departure:'2026-12-04T10:00:00+02:00',
         arrival:'2026-12-04T13:00:00+02:00',price:55,currency:'EUR',
         bookingUrl:'https://www.ferryhopper.com/'}],
@@ -74,6 +75,7 @@ try{
     }
     if(u.pathname==='/trains'){
      counts.trains++;
+     if(holdTrain){trainArrived?.();await new Promise(resolve=>{releaseTrain=resolve;});}
      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
       ok:true,provider:'Transitous/MOTIS',origin:'Αθήνα',destination:'Θεσσαλονίκη',
       date:'2026-12-04',returnDate:'2026-12-06',
@@ -116,13 +118,14 @@ try{
    assert.ok(disclaimer.includes('όχημα')&&disclaimer.includes('καμπίνα'));
    const allText=await page.locator('.hz-surface-results').innerText();
    assert.ok(allText.includes('από / επιλογή')&&allText.includes('Επιστροφή'));
+   assert.ok(allText.includes('46,50'),'Ferry quote must retain cents');
    assert.equal(await page.locator('.hz-surface-results .hz-surface-card img').count(),0,'Untrusted supplier HTML inserted');
    assert.equal(await page.locator('.hz-surface-results a[href^="javascript:"]').count(),0,'Unsafe booking URL');
    assert.equal(await page.locator('.hz-surface-results a[href^="https:"]').count(),1);
    console.log('PASS '+width+'px ferry: return/outbound source quotes, unsafe supplier HTML/URL rejected, no false family total');
 
    await close(page);
-   await search(page,'Θεσσαλονίκη','train');
+   await search(page,'Θεσσαλονίκη',['train','bus']);
    await open(page,'Θεσσαλονίκη');
    const trainRow=page.locator('.hz-tr-table tbody tr').filter({hasText:'Τρένο'}).first();
    const trainBefore=await trainRow.locator('td').nth(2).locator('b').first().innerText();
@@ -144,6 +147,18 @@ try{
      assert.ok((await returnLeg.innerText()).includes('17:00'));
    }
    console.log('PASS '+width+'px train: feed rider fare distinguished from group budget');
+   await page.evaluate(()=>localStorage.clear());
+   holdTrain=true;
+   const arrived=new Promise(resolve=>{trainArrived=resolve;});
+   await page.locator('.hz-surface-live [data-surface="train"]').click();
+   await arrived;
+   await page.locator('.hz-surface-live [data-surface="bus"]').click();
+   const busNotice=await page.locator('.hz-surface-results').innerText();
+   releaseTrain();
+   await page.waitForFunction(()=>!document.querySelector('[data-surface="train"]').disabled);
+   assert.equal(await page.locator('.hz-surface-results').innerText(),busNotice,'Late train response must not overwrite newly selected bus information');
+   holdTrain=false;
+
 
    await close(page);
    await search(page,'Ναύπλιο','bus');

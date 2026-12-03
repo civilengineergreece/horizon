@@ -14,7 +14,7 @@ function addDays(iso,n){const d=new Date(`${iso}T12:00:00`);d.setDate(d.getDate(
 function tripDates(){const s=stateNow(),from=s.dates?.from||'',days=Math.max(1,Number(s.duration)||1);return {from,to:from?addDays(from,Math.max(0,days-1)):''};}
 function destinationName(){return document.querySelector('.horizon-detail-overlay .hd-head h3')?.textContent?.trim()||'';}
 function destData(name){return (window.HORIZON_DESTINATIONS||[]).find(d=>d.name===name)||{};}
-function euro(v,c='EUR'){const n=Number(v);return Number.isFinite(n)?new Intl.NumberFormat('el-GR',{style:'currency',currency:c||'EUR',maximumFractionDigits:0}).format(n):'—';}
+function euro(v,c='EUR'){const n=Number(v);return Number.isFinite(n)?new Intl.NumberFormat('el-GR',{style:'currency',currency:c||'EUR',maximumFractionDigits:2}).format(n):'—';}
 function time(v){if(!v)return '—';const s=String(v);const m=s.match(/(\d{1,2}):(\d{2})/);return m?`${m[1].padStart(2,'0')}:${m[2]}`:s.slice(0,16);}
 function duration(v){const n=Number(v);if(!Number.isFinite(n)||n<=0)return '—';const h=Math.floor(n/60),m=Math.round(n%60);return h?(m?`${h}ω ${m}λ`:`${h}ω`):`${m}λ`;}
 function cacheKey(name,from,to){const s=stateNow(),t=party();return `hz-ferries-v2:${[s.origin||'Αθήνα',name,from,to,t.adults,t.children,t.infants].join('|')}`;}
@@ -69,6 +69,7 @@ function renderTrips(target,data,fromCache=false){
     inbound.slice(0,6).map(x=>ferryCard(x,'Επιστροφή')).join(''):returnNote);
 }
 async function loadFerries(btn,target){
+  const requestId=String(Number(target.dataset.surfaceRequest||0)+1);target.dataset.surfaceRequest=requestId;
   const name=destinationName(),s=stateNow(),dt=tripDates();if(!name||!dt.from)return;
   const key=cacheKey(name,dt.from,dt.to),cached=cacheGet(key);if(cached){renderTrips(target,cached,true);return;}
   btn.disabled=true;btn.textContent='Αναζήτηση…';target.innerHTML='<div class="hz-surface-note">Γίνεται live αναζήτηση Ferryhopper για τις ημερομηνίες του ταξιδιού σου…</div>';
@@ -77,12 +78,16 @@ async function loadFerries(btn,target){
     const r=await fetch(u.toString());const data=await r.json().catch(()=>({}));if(!r.ok||!data.ok)throw new Error(data.error||data.details||'Αποτυχία αναζήτησης πλοίων.');
     if(data.destination!==name||data.date!==dt.from||(data.returnDate||'')!==dt.to)
       throw new Error('Η απάντηση του παρόχου δεν ταιριάζει με τις ημερομηνίες/διαδρομή.');
-    cacheSet(key,data);renderTrips(target,data);
-  }catch(e){target.innerHTML='<div class="hz-surface-note">'+esc(e.message||e)+
+    cacheSet(key,data);
+    if(!target.isConnected||target.dataset.surfaceRequest!==requestId)return;
+    const now=tripDates();if(cacheKey(destinationName(),now.from,now.to)!==key)return;
+    renderTrips(target,data);
+  }catch(e){if(!target.isConnected||target.dataset.surfaceRequest!==requestId)return;target.innerHTML='<div class="hz-surface-note">'+esc(e.message||e)+
       '<br>Η ενδεικτική εκτίμηση του Horizon παραμένει διαθέσιμη, χωρίς επιβεβαιωμένο δρομολόγιο ή τιμή.</div>';}
   finally{btn.disabled=false;btn.textContent='⛴ Πραγματικά πλοία';}
 }
 function groundStatus(mode,target){
+  target.dataset.surfaceRequest=String(Number(target.dataset.surfaceRequest||0)+1);
   const train=mode==='train';
   if(!train&&window.HORIZON_KTEL_SOURCES?.render(target,stateNow().origin,destinationName(),tripDates(),party()))return;
   target.innerHTML='<div class="hz-surface-note"><b>'+

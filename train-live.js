@@ -76,6 +76,7 @@ function render(target,data){
   target.innerHTML=intro+leg(list,'Αναχώρηση',data.date)+(data.returnDate?leg(inbound,'Επιστροφή',data.returnDate):'')+`<div class="hz-train-attrib">Δεδομένα δρομολογίων: <a href="${esc(attrib)}" target="_blank" rel="noopener">Transitous / MOTIS – πηγές</a>. Η τιμή εμφανίζεται ως fare μόνο όταν επιστρέφεται από το υποκείμενο feed.</div>`;
 }
 async function load(btn,target){
+  const requestId=String(Number(target.dataset.surfaceRequest||0)+1);target.dataset.surfaceRequest=requestId;
   const s=stateNow(),name=destinationName(),dt=tripDates();
   if(!name||!dt.from){target.innerHTML='<div class="hz-surface-note">Δώσε πρώτα ημερομηνίες ταξιδιού στο Planner.</div>';return;}
   const key=cacheKey(name,dt.from,dt.to),cached=cacheGet(key);if(cached){render(target,cached);return;}
@@ -85,8 +86,11 @@ async function load(btn,target){
     const r=await fetch(u.toString());const data=await r.json().catch(()=>({}));if(!r.ok||!data.ok)throw new Error(data.error||data.details||'Αποτυχία live αναζήτησης τρένων.');
     if(data.destination!==name||data.date!==dt.from||(data.returnDate||'')!==dt.to)
       throw new Error('Η απάντηση δεν ταιριάζει με τις ημερομηνίες και τον προορισμό του ταξιδιού.');
-    cacheSet(key,data);render(target,data);
-  }catch(e){target.innerHTML=`<div class="hz-surface-note">${esc(e.message||e)}<br><span style="color:#8399a8">Το Horizon κρατά τη στενή εκτίμηση τιμής μέχρι να απαντήσει ο provider.</span></div>`;}
+    cacheSet(key,data);
+    if(!target.isConnected||target.dataset.surfaceRequest!==requestId)return;
+    const now=tripDates();if(cacheKey(destinationName(),now.from,now.to)!==key)return;
+    render(target,data);
+  }catch(e){if(!target.isConnected||target.dataset.surfaceRequest!==requestId)return;target.innerHTML=`<div class="hz-surface-note">${esc(e.message||e)}<br><span style="color:#8399a8">Το Horizon κρατά τη στενή εκτίμηση τιμής μέχρι να απαντήσει ο provider.</span></div>`;}
   finally{btn.disabled=false;btn.textContent=old||'🚆 Πραγματικά τρένα';}
 }
 function patch(){
