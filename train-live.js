@@ -58,17 +58,22 @@ function updateComparison(data){
 }
 function render(target,data){
   const list=Array.isArray(data?.outbound)?data.outbound:[];
-  if(!list.length){target.innerHTML='<div class="hz-surface-note">Το Transitous δεν επέστρεψε διαθέσιμο σιδηροδρομικό δρομολόγιο για αυτή την ημερομηνία. Η στενή εκτίμηση του Horizon παραμένει στον πίνακα.</div>';return;}
+  const inbound=Array.isArray(data?.inbound)?data.inbound:[];
+  if(!list.length&&!inbound.length){target.innerHTML='<div class="hz-surface-note">Το Transitous δεν επέστρεψε διαθέσιμο σιδηροδρομικό δρομολόγιο για αυτή την ημερομηνία. Η στενή εκτίμηση του Horizon παραμένει στον πίνακα.</div>';return;}
   updateComparison(data);
   const rawAttrib=String(data.attribution||'https://transitous.org/sources/');
   const attrib=(()=>{try{const u=new URL(rawAttrib);return u.protocol==='https:'?u.href:'https://transitous.org/sources/';}catch{return 'https://transitous.org/sources/';}})();
-  target.innerHTML='<div class="hz-surface-note">Προγραμματισμένο ή realtime δρομολόγιο από Transitous, ανάλογα με το feed. Οι ατομικοί ναύλοι δεν αποτελούν οικογενειακό ή τελικό πληρωτέο κόστος. Δεν έχει επιβεβαιωθεί θέση ή checkout.</div>'+list.slice(0,6).map(x=>{
+  const intro='<div class="hz-surface-note">Προγραμματισμένο ή realtime δρομολόγιο από Transitous, ανάλογα με το feed. Οι ατομικοί ναύλοι δεν αποτελούν οικογενειακό ή τελικό πληρωτέο κόστος. Δεν έχει επιβεβαιωθεί θέση ή checkout.</div>';
+  const cards=(items)=>items.slice(0,6).map(x=>{
     const fare=x?.fare?.amount!=null&&Number(x.fare.amount)>0&&Number.isFinite(Number(x.fare.amount))?
       `<span class="hz-surface-price">${euro(x.fare.amount,x.fare.currency)} · ναύλος feed ανά επιλογή (όχι οικογένεια)</span>`:
       '<span class="hz-surface-meta">Ατομικός ναύλος: μη διαθέσιμος · οικογενειακό κόστος: εκτίμηση στον πίνακα</span>';
     const status=x.cancelled?'<span class="hz-train-badge">ΑΚΥΡΩΣΗ</span>':x.realtime?'<span class="hz-train-badge">REALTIME</span>':'<span class="hz-train-badge">LIVE ΠΡΟΓΡΑΜΜΑ</span>';
     return `<div class="hz-surface-card"><div class="hz-surface-row"><div><b>🚆 ${esc(x.route||x.agency||'Hellenic Train')} ${status}</b><div class="hz-surface-meta">${fmtTime(x.departure)} → ${fmtTime(x.arrival)} · ${duration(x.durationMinutes)}${x.transfers?` · ${Number(x.transfers)} αλλαγή${Number(x.transfers)>1?'ές':''}`:' · απευθείας'}${delayText(x)}</div><div class="hz-surface-meta">${esc(x.from||data.originStation||'')} → ${esc(x.to||data.destinationStation||'')}</div></div><div>${fare}</div></div></div>`;
-  }).join('')+`<div class="hz-train-attrib">Δεδομένα δρομολογίων: <a href="${esc(attrib)}" target="_blank" rel="noopener">Transitous / MOTIS – πηγές</a>. Η τιμή εμφανίζεται ως fare μόνο όταν επιστρέφεται από το υποκείμενο feed.</div>`;
+  }).join('');
+  const leg=(items,label,date)=>'<section data-train-leg="'+label+'"><h4>'+label+' · '+esc(date||'')+'</h4>'+
+    (items.length?cards(items):'<div class="hz-surface-note">Δεν επιστράφηκε δρομολόγιο για αυτό το σκέλος. Δεν έχει επιβεβαιωθεί πλήρες ταξίδι μετ’ επιστροφής.</div>')+'</section>';
+  target.innerHTML=intro+leg(list,'Αναχώρηση',data.date)+(data.returnDate?leg(inbound,'Επιστροφή',data.returnDate):'')+`<div class="hz-train-attrib">Δεδομένα δρομολογίων: <a href="${esc(attrib)}" target="_blank" rel="noopener">Transitous / MOTIS – πηγές</a>. Η τιμή εμφανίζεται ως fare μόνο όταν επιστρέφεται από το υποκείμενο feed.</div>`;
 }
 async function load(btn,target){
   const s=stateNow(),name=destinationName(),dt=tripDates();
@@ -78,6 +83,8 @@ async function load(btn,target){
   try{
     const u=new URL(`${window.HORIZON_LIVE_CONFIG.apiBase}/trains`);u.searchParams.set('origin',s.origin||'Αθήνα');u.searchParams.set('destination',name);u.searchParams.set('date',dt.from);if(dt.to)u.searchParams.set('returnDate',dt.to);
     const r=await fetch(u.toString());const data=await r.json().catch(()=>({}));if(!r.ok||!data.ok)throw new Error(data.error||data.details||'Αποτυχία live αναζήτησης τρένων.');
+    if(data.destination!==name||data.date!==dt.from||(data.returnDate||'')!==dt.to)
+      throw new Error('Η απάντηση δεν ταιριάζει με τις ημερομηνίες και τον προορισμό του ταξιδιού.');
     cacheSet(key,data);render(target,data);
   }catch(e){target.innerHTML=`<div class="hz-surface-note">${esc(e.message||e)}<br><span style="color:#8399a8">Το Horizon κρατά τη στενή εκτίμηση τιμής μέχρι να απαντήσει ο provider.</span></div>`;}
   finally{btn.disabled=false;btn.textContent=old||'🚆 Πραγματικά τρένα';}

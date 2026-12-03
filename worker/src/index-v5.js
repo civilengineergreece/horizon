@@ -87,7 +87,9 @@ function normalizeItinerary(it){
   const scheduledDeparture=firstValue(first,['scheduledStartTime','scheduledDeparture']);
   const arrival=firstValue(last,['endTime','expectedArrival','scheduledEndTime','scheduledArrival']);
   const scheduledArrival=firstValue(last,['scheduledEndTime','scheduledArrival']);
-  const durationSeconds=number(it?.duration);
+  // Display station-to-station time alongside the rail timestamps. The full
+  // itinerary duration also includes walking to/from the requested coordinates.
+  const railMinutes=(Date.parse(arrival)-Date.parse(departure))/60000;
   const delay=departure&&scheduledDeparture?Math.round((Date.parse(departure)-Date.parse(scheduledDeparture))/60000):null;
   const validDelay=Number.isFinite(delay)?delay:null;
   const route=clean(firstValue(first,['routeShortName','displayName','routeLongName','headsign'])||'',80)||null;
@@ -96,7 +98,7 @@ function normalizeItinerary(it){
   return {
     departure:departure||null,scheduledDeparture:scheduledDeparture||null,
     arrival:arrival||null,scheduledArrival:scheduledArrival||null,
-    durationMinutes:durationSeconds===null?null:Math.round(durationSeconds/60),
+    durationMinutes:Number.isFinite(railMinutes)&&railMinutes>=0?Math.round(railMinutes):null,
     transfers:number(it?.transfers)??Math.max(0,legs.length-1),
     realtime:legs.some(l=>Boolean(l?.realTime)),delayMinutes:validDelay,
     cancelled:legs.some(l=>Boolean(l?.cancelled||l?.canceled)),

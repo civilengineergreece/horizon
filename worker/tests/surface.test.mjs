@@ -162,6 +162,22 @@ test('Transitous keeps Greek local requested day and individual fare provenance'
  }finally{globalThis.fetch=original;}
 });
 
+test('train duration matches displayed station times and excludes access walks',async()=>{
+ const original=globalThis.fetch;
+ globalThis.fetch=async()=>{
+   const trip=trainTrip('2026-12-04','out');
+   trip.duration=4*3600+22*60;
+   trip.legs.unshift({mode:'WALK',startTime:'2026-12-04T06:48:00+02:00',endTime:'2026-12-04T07:00:00+02:00'});
+   trip.legs.push({mode:'WALK',startTime:'2026-12-04T11:00:00+02:00',endTime:'2026-12-04T11:10:00+02:00'});
+   return Response.json({itineraries:[trip]});
+ };
+ try{
+   const r=await worker.fetch(req('/trains?origin=Athens&destination=Thessaloniki&date=2026-12-04'),env,{});
+   const data=await r.json();assert.equal(r.status,200);
+   assert.equal(data.outbound[0].durationMinutes,240);
+ }finally{globalThis.fetch=original;}
+});
+
 test('Transitous does not treat an unrecognized child-only category as adult fare',async()=>{
  const original=globalThis.fetch;
  globalThis.fetch=async url=>{

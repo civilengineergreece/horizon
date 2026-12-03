@@ -82,6 +82,7 @@ try{
        departure:'2026-12-04T07:00:00+02:00',arrival:'2026-12-04T11:00:00+02:00',
        durationMinutes:240,transfers:0,realtime:false,cancelled:false,
        fare:{amount:40,currency:'EUR',name:'Adult standard'}}],
+      inbound:width===390?[]:[{route:'IC RETURN',departure:'2026-12-06T15:00:00Z',arrival:'2026-12-06T19:00:00Z',durationMinutes:240,transfers:0,realtime:false,cancelled:false}],
       fares:{roundTrip:{amount:80,currency:'EUR'}},attribution:'https://transitous.org/sources/'
      })});
     }
@@ -132,6 +133,16 @@ try{
    assert.ok((await trainRow.locator('td').nth(2).innerText()).includes('Ατομικός ναύλος feed'));
    assert.ok((await page.locator('.hz-surface-results').innerText()).includes('όχι οικογένεια'));
    assert.equal(counts.trains,1);
+   const returnLeg=page.locator('[data-train-leg="Επιστροφή"]');
+   assert.ok((await returnLeg.innerText()).includes('2026-12-06'));
+   if(width===390){
+     assert.equal(await returnLeg.locator('.hz-surface-card').count(),0);
+     assert.ok((await returnLeg.innerText()).includes('Δεν έχει επιβεβαιωθεί πλήρες ταξίδι'));
+   }else{
+     assert.equal(await returnLeg.locator('.hz-surface-card').count(),1);
+     assert.ok((await returnLeg.innerText()).includes('IC RETURN'));
+     assert.ok((await returnLeg.innerText()).includes('17:00'));
+   }
    console.log('PASS '+width+'px train: feed rider fare distinguished from group budget');
 
    await close(page);
