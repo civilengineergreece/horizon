@@ -70,6 +70,51 @@ test('ferry supplier starting fares do not become family, infant, cabin or vehic
  }finally{globalThis.fetch=original;}
 });
 
+test('official ferry schema converts cents, preserves links and never splits connections',async()=>{
+ const original=globalThis.fetch;
+ const segment={departureDateTime:'2026-12-04T07:30:00+02:00',arrivalDateTime:'2026-12-04T11:10:00+02:00',
+   ownerCompany:{name:'Example operator'},vessel:{name:'Example ferry'},
+   accommodations:[{expectedPrice:{totalPriceInCents:4650}},{expectedPrice:{totalPriceInCents:6200}},
+     {expectedPrice:{totalPriceInCents:null}},{expectedPrice:{totalPriceInCents:-10}}]};
+ globalThis.fetch=async (input,opts)=>{
+   const body=JSON.parse(opts.body);
+   if(body.method!=='tools/call')return Response.json({result:{}});
+   return Response.json({result:{structuredContent:{foundDirectItinerariesForTrip:[
+     {segments:[segment],deepLink:'https://www.ferryhopper.com/en/?example=1'},
+     {segments:[{...segment,accommodations:[]}],deepLink:'javascript:alert(1)'},
+     {segments:[segment,{...segment,arrivalDateTime:'2026-12-04T18:00:00+02:00'}]},
+     {segments:[{...segment,accommodations:[{expectedPrice:{totalPriceInCents:0}}]}]}
+   ]}}});
+ };
+ try{
+   const r=await worker.fetch(req('/ferries?origin=Piraeus&destination=Syros&date=2026-12-04'),env,{});
+   const data=await r.json();assert.equal(r.status,200);
+   assert.equal(data.outbound.length,3);
+   assert.equal(data.outbound[0].price,46.5);
+   assert.equal(data.outbound[0].bookingUrl,'https://www.ferryhopper.com/en/?example=1');
+   assert.equal(data.outbound[0].operator,'Example operator');
+   assert.equal(data.outbound[1].price,null);
+   assert.equal(data.outbound[1].bookingUrl,null);
+   assert.equal(data.outbound[2].price,0);
+   assert.equal(data.pricingScope.passengerMixApplied,false);
+ }finally{globalThis.fetch=original;}
+});
+
+test('ferry MCP tool errors and malformed payloads are failures, not empty successful searches',async()=>{
+ const original=globalThis.fetch;
+ try{
+   for(const result of [{isError:true,content:[{type:'text',text:'UPSTREAM_ERROR'}]},
+     {structuredContent:{error:{code:'UPSTREAM_ERROR'}}},null]){
+     globalThis.fetch=async (input,opts)=>{
+       const body=JSON.parse(opts.body);
+       return body.method==='tools/call'?(result===null?new Response('not json'):Response.json({result})):Response.json({result:{}});
+     };
+     const r=await worker.fetch(req('/ferries?origin=Piraeus&destination=Syros&date=2026-12-04'),env,{});
+     assert.equal(r.status,502);assert.equal((await r.json()).ok,false);
+   }
+ }finally{globalThis.fetch=original;}
+});
+
 test('KTEL/Omio is unavailable rather than a phantom connected booking engine',async()=>{
  const r=await worker.fetch(req('/ground?mode=bus'),env,{});
  assert.equal(r.status,503);

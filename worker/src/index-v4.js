@@ -43,7 +43,10 @@ async function searchTrips(origin,destination,date){
   const session=init.session;
   try{await postMcp({jsonrpc:'2.0',method:'notifications/initialized',params:{}},session);}catch{}
   const call=await postMcp({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'search_trips',arguments:{departureLocation:origin,arrivalLocation:destination,date}}},session);
-  return call.data?.result??call.data;
+  const result=call.data?.result??call.data;
+  if(result?.isError||result?.structuredContent?.error)throw new Error('Ferryhopper search failed');
+  if(!result||typeof result!=='object')throw new Error('Invalid Ferryhopper response');
+  return result;
 }
 function structured(result){
   if(result?.structuredContent)return result.structuredContent;
@@ -72,6 +75,22 @@ function normalizeTrip(x){
 }
 function collect(root){
   const out=[],seen=new Set();
+  // Official search_trips schema: preserve the option's booking link, and
+  // convert accommodation cents to euros once. Never expose a connection's
+  // individual segments as complete origin-to-destination sailings.
+  if(Array.isArray(root?.foundDirectItinerariesForTrip)){
+    for(const option of root.foundDirectItinerariesForTrip){
+      if(!Array.isArray(option?.segments)||option.segments.length!==1)continue;
+      const segment=option.segments[0];
+      const prices=(Array.isArray(segment?.accommodations)?segment.accommodations:[])
+        .map(a=>a?.expectedPrice?.totalPriceInCents)
+        .filter(p=>typeof p==='number'&&Number.isSafeInteger(p)&&p>=0);
+      const trip=normalizeTrip({...segment,price:prices.length?Math.min(...prices)/100:null,
+        currency:'EUR',bookingUrl:option.deepLink});
+      if(trip)out.push(trip);
+    }
+    return out.slice(0,30);
+  }
   function walk(v,depth=0){
     if(depth>8||v==null)return;
     if(Array.isArray(v)){for(const x of v)walk(x,depth+1);return;}
