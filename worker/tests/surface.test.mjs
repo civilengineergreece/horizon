@@ -28,6 +28,8 @@ test('ferry supplier starting fares do not become family, infant, cabin or vehic
  globalThis.fetch=async (input,opts={})=>{
   const u=new URL(String(input));assert.equal(u.hostname,'mcp.ferryhopper.com');
   const body=JSON.parse(opts.body);
+  assert.equal(opts.headers['user-agent'],'horizon-travel-planner/1.1.0');
+  if(body.method!=='initialize')assert.equal(opts.headers['mcp-protocol-version'],'2025-06-18');
   if(body.method==='initialize')return Response.json({jsonrpc:'2.0',id:1,result:{capabilities:{}}},
     {headers:{'mcp-session-id':'test-session'}});
   if(body.method==='notifications/initialized')return Response.json({jsonrpc:'2.0',result:{}});

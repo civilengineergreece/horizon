@@ -28,7 +28,9 @@ function parseMcp(text){
   return events.length?events[events.length-1]:null;
 }
 async function postMcp(payload,session){
-  const headers={'content-type':'application/json','accept':'application/json, text/event-stream'};
+  const headers={'content-type':'application/json','accept':'application/json, text/event-stream',
+    'user-agent':'horizon-travel-planner/1.1.0'};
+  if(payload.method!=='initialize')headers['mcp-protocol-version']='2025-06-18';
   if(session)headers['mcp-session-id']=session;
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),18000);
   try{
@@ -39,7 +41,7 @@ async function postMcp(payload,session){
   }finally{clearTimeout(timer);}
 }
 async function searchTrips(origin,destination,date){
-  const init=await postMcp({jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'Horizon Travel Planner',version:'1.0'}}});
+  const init=await postMcp({jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'horizon-travel-planner',title:'Horizon Travel Planner',version:'1.1.0'}}});
   const session=init.session;
   try{await postMcp({jsonrpc:'2.0',method:'notifications/initialized',params:{}},session);}catch{}
   const call=await postMcp({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'search_trips',arguments:{departureLocation:origin,arrivalLocation:destination,date}}},session);
