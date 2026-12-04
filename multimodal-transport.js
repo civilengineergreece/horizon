@@ -69,6 +69,7 @@ function addMode(d,m){if(!Array.isArray(d.transport))d.transport=[];if(!d.transp
 function removeMode(d,m){if(Array.isArray(d.transport))d.transport=d.transport.filter(x=>x!==m);}
 function augmentDestinations(){
   (window.HORIZON_DESTINATIONS||[]).forEach(d=>{
+    if(d.catalogTransport){d.transport=[...d.catalogTransport];if(GREEK_TRAIN.has(d.name))addMode(d,'train');return;}
     if(d.region==='Ελλάδα'){
       if(d.type==='island'||FERRY_HOURS[d.name])addMode(d,'ferry');
       if(NO_AIRPORT_ISLANDS.has(d.name))removeMode(d,'plane');

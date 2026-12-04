@@ -43,6 +43,136 @@ G('Κούβα','Καραϊβική','city',2,'Αβάνα');G('Μεξικό','Κ�
 G('Αργεντινή','Λατινική Αμερική','city',2,'Μπουένος Άιρες');G('Μεξικό','Λατινική Αμερική','city',2,'Πόλη του Μεξικού');G('Ηνωμένα Αραβικά Εμιράτα','Μέση Ανατολή','city',4,'Ντουμπάι|Άμπου Ντάμπι');G('Ιορδανία','Μέση Ανατολή','mixed',3,'Αμμάν & Πέτρα');G('Κατάρ','Μέση Ανατολή','city',4,'Ντόχα');G('Ομάν','Μέση Ανατολή','mixed',3,'Μουσκάτ');G('Βιετνάμ','Νοτιοανατολική Ασία','city',1,'Ανόι|Χο Τσι Μινχ');G('Ινδονησία','Νοτιοανατολική Ασία','mixed',2,'Μπαλί');G('Μαλαισία','Νοτιοανατολική Ασία','city',2,'Κουάλα Λουμπούρ');G('Σιγκαπούρη','Νοτιοανατολική Ασία','city',4,'Σιγκαπούρη');G('Ταϊλάνδη','Νοτιοανατολική Ασία','city',2,'Μπανγκόκ');G('Ταϊλάνδη','Νοτιοανατολική Ασία','island',2,'Πουκέτ');
 G('Ισπανία','Νότια Ευρώπη','city',2,'Σεβίλλη|Μαδρίτη|Γρανάδα|Μπιλμπάο');G('Ισπανία','Νότια Ευρώπη','island',3,'Μαγιόρκα');G('Ισπανία','Νότια Ευρώπη','mixed',2,'Βαρκελώνη|Βαλένθια|Μάλαγα');G('Ιταλία','Νότια Ευρώπη','city',3,'Ρώμη|Νάπολη|Μπολόνια|Φλωρεντία|Βενετία|Μιλάνο|Τορίνο');G('Ιταλία','Νότια Ευρώπη','mixed',2,'Παλέρμο');G('Μάλτα','Νότια Ευρώπη','mixed',2,'Μάλτα');G('Πορτογαλία','Νότια Ευρώπη','city',2,'Λισαβόνα|Πόρτο');G('Πορτογαλία','Νότια Ευρώπη','mixed',3,'Αλγκάρβε');G('Πορτογαλία','Νότια Ευρώπη','nature',3,'Μαδέρα');G('Νότια Αφρική','Υποσαχάρια Αφρική','mixed',3,'Κέιπ Τάουν');G('Τανζανία','Υποσαχάρια Αφρική','island',3,'Ζανζιβάρη');G('Αυστραλία','Ωκεανία','mixed',4,'Σίδνεϊ');
 
+
+// Coverage sets are explicit and auditable; see destination-coverage.html for scope/sources.
+const europeanCapitals=`Αλβανία;Τίρανα
+Ανδόρα;Ανδόρα λα Βέγια
+Αρμενία;Ερεβάν
+Αυστρία;Βιέννη
+Αζερμπαϊτζάν;Μπακού
+Λευκορωσία;Μινσκ
+Βέλγιο;Βρυξέλλες
+Βοσνία και Ερζεγοβίνη;Σαράγεβο
+Βουλγαρία;Σόφια
+Κροατία;Ζάγκρεμπ
+Κύπρος;Λευκωσία
+Τσεχία;Πράγα
+Δανία;Κοπεγχάγη
+Εσθονία;Ταλίν
+Φινλανδία;Ελσίνκι
+Γαλλία;Παρίσι
+Γεωργία;Τιφλίδα
+Γερμανία;Βερολίνο
+Ελλάδα;Αθήνα
+Ουγγαρία;Βουδαπέστη
+Ισλανδία;Ρέικιαβικ
+Ιρλανδία;Δουβλίνο
+Ιταλία;Ρώμη
+Καζακστάν;Αστάνα
+Λετονία;Ρίγα
+Λιχτενστάιν;Βαντούζ
+Λιθουανία;Βίλνιους
+Λουξεμβούργο;Λουξεμβούργο
+Βόρεια Μακεδονία;Σκόπια
+Μάλτα;Βαλέτα
+Μολδαβία;Κισινάου
+Μονακό;Μονακό
+Μαυροβούνιο;Ποντγκόριτσα
+Νορβηγία;Όσλο
+Πολωνία;Βαρσοβία
+Πορτογαλία;Λισαβόνα
+Ρουμανία;Βουκουρέστι
+Ρωσία;Μόσχα
+Άγιος Μαρίνος;Άγιος Μαρίνος
+Σερβία;Βελιγράδι
+Σλοβακία;Μπρατισλάβα
+Σλοβενία;Λιουμπλιάνα
+Ισπανία;Μαδρίτη
+Σουηδία;Στοκχόλμη
+Ελβετία;Βέρνη
+Ολλανδία;Άμστερνταμ
+Τουρκία;Άγκυρα
+Ουκρανία;Κίεβο
+Ηνωμένο Βασίλειο;Λονδίνο
+Βατικανό;Πόλη του Βατικανού
+Κόσοβο;Πρίστινα`.split('\n').map(row=>{const [country,name]=row.split(';');return {country,name};});
+const prefectureCapitals=`Αιτωλοακαρνανίας;Μεσολόγγι
+Αργολίδας;Ναύπλιο
+Αρκαδίας;Τρίπολη
+Άρτας;Άρτα
+Αττικής;Αθήνα
+Αχαΐας;Πάτρα
+Βοιωτίας;Λιβαδειά
+Γρεβενών;Γρεβενά
+Δράμας;Δράμα
+Δωδεκανήσου;Ρόδος (πόλη);Ρόδος
+Έβρου;Αλεξανδρούπολη
+Εύβοιας;Χαλκίδα;Εύβοια
+Ευρυτανίας;Καρπενήσι
+Ζακύνθου;Ζάκυνθος (πόλη);Ζάκυνθος
+Ηλείας;Πύργος
+Ημαθίας;Βέροια
+Ηρακλείου;Ηράκλειο;Κρήτη
+Θεσπρωτίας;Ηγουμενίτσα
+Θεσσαλονίκης;Θεσσαλονίκη
+Ιωαννίνων;Ιωάννινα
+Καβάλας;Καβάλα
+Καρδίτσας;Καρδίτσα
+Καστοριάς;Καστοριά
+Κέρκυρας;Κέρκυρα (πόλη);Κέρκυρα
+Κεφαλληνίας;Αργοστόλι;Κεφαλονιά
+Κιλκίς;Κιλκίς
+Κοζάνης;Κοζάνη
+Κορινθίας;Κόρινθος
+Κυκλάδων;Ερμούπολη;Σύρος
+Λακωνίας;Σπάρτη
+Λάρισας;Λάρισα
+Λασιθίου;Άγιος Νικόλαος;Κρήτη
+Λέσβου;Μυτιλήνη;Λέσβος
+Λευκάδας;Λευκάδα (πόλη);Λευκάδα
+Μαγνησίας;Βόλος
+Μεσσηνίας;Καλαμάτα
+Ξάνθης;Ξάνθη
+Πέλλας;Έδεσσα
+Πιερίας;Κατερίνη
+Πρέβεζας;Πρέβεζα
+Ρεθύμνης;Ρέθυμνο;Κρήτη
+Ροδόπης;Κομοτηνή
+Σάμου;Σάμος (πόλη);Σάμος
+Σερρών;Σέρρες
+Τρικάλων;Τρίκαλα
+Φθιώτιδας;Λαμία
+Φλώρινας;Φλώρινα
+Φωκίδας;Άμφισσα
+Χαλκιδικής;Πολύγυρος
+Χανίων;Χανιά;Κρήτη
+Χίου;Χίος (πόλη);Χίος`.split('\n').map(row=>{const [prefecture,name,island]=row.split(';');return {prefecture,name,island};});
+// 50 sea islands, permanent-resident census 2021 selection (not area or municipal rank).
+// No population counts are advertised: municipality totals can include smaller islands.
+const populousIslands='Κρήτη|Εύβοια|Ρόδος|Κέρκυρα|Λέσβος|Χίος|Ζάκυνθος|Σαλαμίνα|Κως|Κεφαλονιά|Σάμος|Λευκάδα|Σύρος|Νάξος|Κάλυμνος|Λήμνος|Σαντορίνη|Πάρος|Θάσος|Αίγινα|Μύκονος|Τήνος|Ικαρία|Άνδρος|Λέρος|Κάρπαθος|Σκιάθος|Μήλος|Σκόπελος|Σπέτσες|Κύθηρα|Πόρος|Πάτμος|Αλόννησος|Σκύρος|Ιθάκη|Σίφνος|Σύμη|Σαμοθράκη|Παξοί|Κέα|Ίος|Ύδρα|Αμοργός|Κύθνος|Αστυπάλαια|Αντίπαρος|Σέριφος|Κάσος|Φούρνοι'.split('|');
+const islandAirports=new Set('Κρήτη|Ρόδος|Κέρκυρα|Λέσβος|Χίος|Ζάκυνθος|Κως|Κεφαλονιά|Σάμος|Σύρος|Νάξος|Κάλυμνος|Λήμνος|Σαντορίνη|Πάρος|Μύκονος|Ικαρία|Λέρος|Κάρπαθος|Σκιάθος|Μήλος|Κύθηρα|Σκύρος|Αστυπάλαια|Κάσος'.split('|'));
+function islandModes(name){return ['Εύβοια','Λευκάδα'].includes(name)?['car','bus']:islandAirports.has(name)?['ferry','plane']:['ferry'];}
+function ensurePlace(name,country,region,type,tier=2){
+  let d=out.find(x=>x.name===name&&x.country===country);
+  if(!d){G(country,region,type,tier,name);d=out[out.length-1];}
+  if(!d.coverageGroups)d.coverageGroups=[];
+  return d;
+}
+for(const name of populousIslands){const d=ensurePlace(name,'Ελλάδα','Ελλάδα','island');d.coverageGroups.push('islands50');d.island=name;d.transport=islandModes(name);d.catalogTransport=[...d.transport];}
+for(const c of europeanCapitals){
+  const region=out.find(d=>d.country===c.country)?.region||(['Μολδαβία','Ουκρανία','Λευκορωσία','Ρωσία'].includes(c.country)?'Ανατολική Ευρώπη':['Γεωργία','Αρμενία','Αζερμπαϊτζάν'].includes(c.country)?'Καύκασος':c.country==='Καζακστάν'?'Κεντρική Ασία':['Κόσοβο'].includes(c.country)?'Βαλκάνια':['Ανδόρα','Άγιος Μαρίνος','Βατικανό'].includes(c.country)?'Νότια Ευρώπη':'Κεντρική Ευρώπη');
+  const d=ensurePlace(c.name,c.country,region,'city');d.coverageGroups.push('europeCapitals');d.type='city';
+}
+const mainlandAirports=new Set('Αθήνα|Θεσσαλονίκη|Ιωάννινα|Αλεξανδρούπολη|Καβάλα|Καλαμάτα|Καστοριά|Κοζάνη|Βόλος|Πρέβεζα'.split('|'));
+for(const c of prefectureCapitals){
+  const d=ensurePlace(c.name,'Ελλάδα','Ελλάδα','city');d.coverageGroups.push('prefectureCapitals');d.prefecture=c.prefecture;d.type='city';
+  if(c.island){d.island=c.island;d.transport=islandModes(c.island);}else d.transport=mainlandAirports.has(c.name)?['car','bus','plane']:['car','bus'];
+  d.catalogTransport=[...d.transport];
+}
+// Lagoon island included separately, so a wider definition of island is also covered.
+const aitoliko=ensurePlace('Αιτωλικό','Ελλάδα','Ελλάδα','city');aitoliko.transport=['car','bus'];aitoliko.catalogTransport=[...aitoliko.transport];
+window.HORIZON_DESTINATION_COVERAGE={europeanCapitals,prefectureCapitals,populousIslands,censusYear:2021};
+
 window.HORIZON_DESTINATIONS=out;
 window.HORIZON_CAR_ASSUMPTIONS={consumptionL100:CAR_CONSUMPTION,fuelPricePerL:FUEL_PRICE,roadProfiles};
 
@@ -275,7 +405,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       pool.sort((a,b)=>sort==='cheap'?a.total-b.total:sort==='fit'?b.fit-a.fit:b.score-a.score||a.total-b.total);
       const list=pool.slice(0,8),cards=[...document.querySelectorAll('#resultsCard .destination')];
       cards.forEach((card,i)=>{
-        const d=list[i];if(!d)return;
+        const d=pool.find(x=>x.name===card.querySelector('h4')?.textContent?.trim());if(!d)return;
         const reg=card.querySelector('.region');
         if(reg&&Number.isFinite(d.travelHours))reg.innerHTML+=` · ~${d.travelHours.toLocaleString('el-GR',{maximumFractionDigits:1})} ώρες διαδρομή`;
         const firstBreak=card.querySelector('.break');

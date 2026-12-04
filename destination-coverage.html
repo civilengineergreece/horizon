@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Κάλυψη προορισμών — HORIZON</title>
+<style>body{margin:0;background:#071521;color:#e5edf3;font:17px/1.65 system-ui}main{max-width:950px;margin:auto;padding:28px 20px}a{color:#ffb36b}h1,h2{line-height:1.25}li{margin:6px 0}ul.catalog{columns:3;column-gap:30px}li{break-inside:avoid}small{color:#b9c9d5}@media(max-width:700px){ul.catalog{columns:1}}</style></head>
+<body><main><a href="./index.html">← HORIZON · Σχεδιασμός ταξιδιού</a><h1>Κατάλογος προορισμών</h1>
+<p id="total"></p><p>Στα αποτελέσματα του planner μπορείς να επιλέξεις συγκεκριμένο προορισμό από τη λίστα των συμβατών προτάσεων. Αν δεν εμφανίζεται, έλεγξε τα φίλτρα στιλ, μετακίνησης, θάλασσας και χρόνου διαδρομής.</p>
+<p>Η παρουσία στον κατάλογο δεν σημαίνει επιβεβαιωμένα δρομολόγια, διαθέσιμα δωμάτια ή πλήρη τοπική τεκμηρίωση. Οι αρχικές τιμές είναι εκτιμήσεις προγραμματισμού. Οι πραγματικές προσφορές εμφανίζονται μόνο όπου επιστρέφονται από αναζήτηση παρόχου. Η πρόσβαση μπορεί να απαιτεί ανταπόκριση ή μεταφορά από γειτονικό αεροδρόμιο.</p>
+<h2>Ευρωπαϊκές πρωτεύουσες</h2><p>Ευρεία γεωγραφική και πολιτική κάλυψη: 50 κράτη, μαζί με Κύπρο, Τουρκία, Ρωσία, Καύκασο και Καζακστάν, συν την Πρίστινα του Κοσόβου (μερικώς αναγνωρισμένο). Η Βέρνη καταγράφεται ως ομοσπονδιακή πόλη της Ελβετίας. Η πρωτεύουσα της Ολλανδίας είναι το Άμστερνταμ· η κυβερνητική έδρα βρίσκεται στη Χάγη.</p><ul class="catalog" id="europe"></ul>
+<h2>Πρωτεύουσες των 51 πρώην νομών</h2><p>Χρησιμοποιείται η παραδοσιακή διαίρεση σε 51 νομούς πριν από τον Καλλικράτη, όχι οι σημερινές περιφερειακές ενότητες. Οι πόλεις και τα ομώνυμα νησιά είναι διαφορετικές επιλογές.</p><ul class="catalog" id="prefectures"></ul>
+<h2>Τα 50 πολυπληθέστερα ελληνικά θαλάσσια νησιά</h2><p>Επιλογή βάσει μόνιμου πληθυσμού της απογραφής 2021, όχι έκτασης. Συμπεριλαμβάνονται Εύβοια και Λευκάδα, που συνδέονται οδικώς. Τα νησιά εμφανίζονται αλφαβητικά. Δεν αναπαράγονται δημοτικοί πληθυσμοί ως πληθυσμοί μεμονωμένων νησιών: ορισμένοι δήμοι περιλαμβάνουν περισσότερα νησιά. Το Αιτωλικό προστέθηκε επιπλέον ως προορισμός λιμνοθάλασσας.</p><ul class="catalog" id="islands"></ul>
+<h2>Πηγές και ορισμοί</h2><ul>
+<li><a href="https://learnertrip.com/geography/europe-capitals/" target="_blank" rel="noopener">Ευρωπαϊκά κράτη και πρωτεύουσες — κατάλογος και γεωγραφική εμβέλεια</a></li>
+<li><a href="https://edulll.ekt.gr/edulll/retrieve/1993/627.pdf" target="_blank" rel="noopener">Εκπαιδευτικό υλικό ΕΚΤ — νομοί και πρωτεύουσες (τυπωμένη σελίδα 670)</a></li>
+<li><a href="https://www.statistics.gr/2021-census-res-pop-results" target="_blank" rel="noopener">ΕΛΣΤΑΤ — αποτελέσματα μόνιμου πληθυσμού απογραφής 2021</a></li>
+<li><a href="https://en.wikipedia.org/wiki/List_of_islands_of_Greece#Islands_of_Greece_by_population" target="_blank" rel="noopener">Συγκεντρωτικός κατάλογος ελληνικών νησιών ανά πληθυσμό</a></li>
+<li><a href="https://www.jetpunk.com/user-quizzes/2557186/all-inhabited-greek-islands-2021-census" target="_blank" rel="noopener">Δευτερογενής διασταύρωση μεμονωμένων νησιών απογραφής 2021</a></li></ul>
+<small>Έλεγχος καταλόγου: 4 Δεκεμβρίου 2026. Η κατάταξη και η διαθεσιμότητα ταξιδιωτικών υπηρεσιών είναι διαφορετικά δεδομένα.</small>
+</main><script src="./destinations-data.js"></script><script>
+const coverage=window.HORIZON_DESTINATION_COVERAGE;
+document.getElementById('total').textContent=`${window.HORIZON_DESTINATIONS.length} συνολικοί προορισμοί · ${coverage.europeanCapitals.length} ευρωπαϊκές πρωτεύουσες · ${coverage.prefectureCapitals.length} πρωτεύουσες πρώην νομών · ${coverage.populousIslands.length} πολυπληθέστερα θαλάσσια νησιά.`;
+function show(id,rows){const list=document.getElementById(id);rows.sort((a,b)=>a.localeCompare(b,'el')).forEach(text=>{const li=document.createElement('li');li.textContent=text;list.appendChild(li);});}
+show('europe',coverage.europeanCapitals.map(x=>`${x.name} — ${x.country}`));show('prefectures',coverage.prefectureCapitals.map(x=>`${x.name} — ${x.prefecture}`));show('islands',[...coverage.populousIslands]);
+</script></body></html>
