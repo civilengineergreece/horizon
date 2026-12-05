@@ -287,6 +287,7 @@ try{
   assert.equal(oneWay.record.baggage,0,'Past baggage estimate must not carry to a different itinerary');
   assert.equal(oneWay.record.ground,7.5,'One-way bus transfer should replace old roundtrip manual value');
   await page.waitForTimeout(100);
+  assert.equal(await page.inputValue('#destinationResults'),'Θεσσαλονίκη','Date edits must retain the active destination after catalog reranking');
   const planeTotal=await page.locator('.destination').filter({hasText:'Θεσσαλονίκη'})
     .locator('.break').filter({hasText:'Επιλεγμένη αεροπορική μεταφορά'}).innerText();
   assert.ok(planeTotal.includes('288,50'),'One-way €281 fare + €7.50 bus transfers should be reflected in budget');

@@ -270,7 +270,7 @@ function clearRouteSelections(origin,name){
     }
   }catch{}
 }
-function syncPlannerDates(from,to){
+function syncPlannerDates(from,to,destinationName){
   const s=stateNow();
   if(!from||!(/^\d{4}-\d{2}-\d{2}$/.test(from)))return false;
   if(to&&(!(/^\d{4}-\d{2}-\d{2}$/.test(to))||to<from))return false;
@@ -285,6 +285,9 @@ function syncPlannerDates(from,to){
   try{
     if(typeof destinations!=='undefined'&&Array.isArray(destinations)&&
        typeof scoreDest==='function'&&typeof scored!=='undefined'&&typeof window.renderResults==='function'){
+      // Keep the destination being edited visible when dates change the ranking.
+      const picker=document.getElementById('destinationResults');
+      if(picker&&destinationName)picker.value=destinationName;
       scored=destinations.map(scoreDest);
       window.renderResults('match','all');
     }
@@ -297,7 +300,7 @@ async function search(panel,name){
   const from=panel.querySelector('.hz-flight-from')?.value||'',to=panel.querySelector('.hz-flight-to')?.value||'',origin=stateNow().origin||'Αθήνα',t=travelers(),btn=panel.querySelector('.hz-flight-search'),status=panel.querySelector('.hz-flight-status');
   if(!from){status.textContent='Διάλεξε ημερομηνία αναχώρησης.';return;}
   if(to&&to<from){status.textContent='Η επιστροφή πρέπει να είναι ίδια ή μεταγενέστερη της αναχώρησης.';return;}
-  if(!syncPlannerDates(from,to)){status.textContent='Το πλήρες πρόγραμμα και το PDF υποστηρίζουν ταξίδια από 1 έως 14 ημέρες. Έλεγξε τις ημερομηνίες.';return;}
+  if(!syncPlannerDates(from,to,name)){status.textContent='Το πλήρες πρόγραμμα και το PDF υποστηρίζουν ταξίδια από 1 έως 14 ημέρες. Έλεγξε τις ημερομηνίες.';return;}
   const base=String(window.HORIZON_LIVE_CONFIG?.apiBase||'').replace(/\/$/,'');
   if(!base){status.textContent='Το live API δεν είναι διαθέσιμο.';return;}
   const key=cacheKey(origin,name,from,to,t);
@@ -362,7 +365,7 @@ function enhanceOverlay(overlay){
       Number(handoff.dataset.bookingActionIndex));return;}
     const b=e.target.closest?.('[data-seller-index]');if(b)selectSeller(box,Number(b.dataset.sellerIndex));
   });box.querySelector('.hz-flight-search').addEventListener('click',()=>search(box,name));box.querySelector('.hz-flight-results').addEventListener('click',e=>{const b=e.target.closest?.('[data-flight-step]');if(b)selectFlight(box,b.dataset.flightStep,Number(b.dataset.flightIndex));});box.querySelector('.hz-flight-extras').addEventListener('input',()=>{const x=sessions.get(box);if(x?.selected)publish(box,x.selected);});box.querySelector('.hz-flight-change').addEventListener('click',()=>{const x=sessions.get(box);if(!x?.outboundData)return;x.selected=null;x.outbound=null;x.returnData=null;x.bookingOptions=null;box.querySelector('.hz-flight-booking').disabled=false;resetManualFlightExtras(box);clearSelection(x.key);box.querySelector('.hz-flight-seller-results').textContent='';box.querySelector('.hz-flight-cost').textContent='';renderResults(box,x.outboundData,'outbound',true);document.dispatchEvent(new CustomEvent('horizon:live-flight-price',{detail:{destination:x.name,price:0,selected:false}}));});
-  box.querySelector('.hz-flight-form').addEventListener('change',e=>{if(!e.target.matches?.('.hz-flight-from,.hz-flight-to'))return;const x=sessions.get(box),from=box.querySelector('.hz-flight-from').value,to=box.querySelector('.hz-flight-to').value;clearRouteSelections(stateNow().origin||'Αθήνα',name);resetManualFlightExtras(box);if(x){document.dispatchEvent(new CustomEvent('horizon:live-flight-price',{detail:{destination:x.name,price:0,selected:false}}));}sessions.delete(box);const searchBtn=box.querySelector('.hz-flight-search');searchBtn.disabled=false;searchBtn.textContent='Αναζήτηση live πτήσεων';box.querySelector('.hz-flight-booking').disabled=false;box.querySelector('.hz-flight-results').textContent='';box.querySelector('.hz-flight-cost').textContent='';box.querySelector('.hz-flight-seller-results').textContent='';box.querySelector('.hz-flight-change').hidden=true;const valid=!!from&&(!to||to>=from);const synced=valid&&syncPlannerDates(from,to);box.querySelector('.hz-flight-status').textContent=!valid?'Η επιστροφή πρέπει να είναι ίδια ή μεταγενέστερη της αναχώρησης.':!synced?'Το πρόγραμμα και το PDF υποστηρίζουν 1 έως 14 ημέρες. Διόρθωσε τις ημερομηνίες.':'Οι ημερομηνίες και η διάρκεια ενημερώθηκαν στο Planner και στο συνολικό budget. Απαιτείται νέα αναζήτηση πτήσεων.';});
+  box.querySelector('.hz-flight-form').addEventListener('change',e=>{if(!e.target.matches?.('.hz-flight-from,.hz-flight-to'))return;const x=sessions.get(box),from=box.querySelector('.hz-flight-from').value,to=box.querySelector('.hz-flight-to').value;clearRouteSelections(stateNow().origin||'Αθήνα',name);resetManualFlightExtras(box);if(x){document.dispatchEvent(new CustomEvent('horizon:live-flight-price',{detail:{destination:x.name,price:0,selected:false}}));}sessions.delete(box);const searchBtn=box.querySelector('.hz-flight-search');searchBtn.disabled=false;searchBtn.textContent='Αναζήτηση live πτήσεων';box.querySelector('.hz-flight-booking').disabled=false;box.querySelector('.hz-flight-results').textContent='';box.querySelector('.hz-flight-cost').textContent='';box.querySelector('.hz-flight-seller-results').textContent='';box.querySelector('.hz-flight-change').hidden=true;const valid=!!from&&(!to||to>=from);const synced=valid&&syncPlannerDates(from,to,name);box.querySelector('.hz-flight-status').textContent=!valid?'Η επιστροφή πρέπει να είναι ίδια ή μεταγενέστερη της αναχώρησης.':!synced?'Το πρόγραμμα και το PDF υποστηρίζουν 1 έως 14 ημέρες. Διόρθωσε τις ημερομηνίες.':'Οι ημερομηνίες και η διάρκεια ενημερώθηκαν στο Planner και στο συνολικό budget. Απαιτείται νέα αναζήτηση πτήσεων.';});
 }
 function enhanceAll(){document.querySelectorAll('.horizon-detail-overlay').forEach(enhanceOverlay);}
 function scheduleEnhance(){setTimeout(enhanceAll,0);setTimeout(enhanceAll,80);}
