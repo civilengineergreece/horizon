@@ -124,6 +124,9 @@ try{
    assert.equal(await page.locator('[name="arrivalAt"][data-hz-feasibility-field]').inputValue(),'2026-12-04T06:00');
    assert.equal((await page.locator('.hz-itinerary-feasibility').getAttribute('data-status')),'unverified');
    if(width===390){
+     await page.locator('.horizon-detail-panel').evaluate(async panel=>{
+       await Promise.all(panel.getAnimations().map(animation=>animation.finished));
+     });
      const box=await page.locator('.hz-itinerary-feasibility').boundingBox();
      assert.ok(box&&box.x>=-5&&box.x+box.width<=395,'Mobile feasibility panel is clipped');
    }
